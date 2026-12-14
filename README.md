@@ -1,4 +1,4 @@
-# Sev7en Club — Star-Pou Sky Climber
+# Sev7en Club — English Star Jump
 
 Game kuis Bahasa Inggris bertema naik tangga awan ke luar angkasa. Pemain menjawab
 soal dengan memilih tangga kiri/kanan; jawaban benar menaikkan bintang satu tingkat,

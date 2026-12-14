@@ -1,0 +1,396 @@
+{
+  "meta": {
+    "judul": "Analisis hasil pre-test dan post-test Kelompok G07 (BIMBEL AGRITA)",
+    "kelompok": "G07",
+    "sumber": "_work/src/absen-nilai.xlsx, Sheet1",
+    "kriteria_sampel": "KEHADIRAN == 'HADIR'",
+    "n": 19,
+    "n_kelas_3": 9,
+    "n_kelas_4": 10,
+    "kode": "G07-S01..G07-S19, urutan baris HADIR",
+    "nama_siswa_disertakan": false,
+    "satuan": "poin, skala 0-100",
+    "generated": "2026-12-15"
+  },
+  "overall": {
+    "pre": {
+      "n": 19,
+      "sum": 960,
+      "mean": 50.526315789473685,
+      "median": 50.0,
+      "sd_sample": 30.63652217906057,
+      "sd_population": 29.819400998347987,
+      "min": 0,
+      "max": 100
+    },
+    "post": {
+      "n": 19,
+      "sum": 1090,
+      "mean": 57.36842105263158,
+      "median": 70.0,
+      "sd_sample": 27.807294259511977,
+      "sd_population": 27.065632755475967,
+      "min": 15,
+      "max": 100
+    },
+    "gain": {
+      "n": 19,
+      "sum": 130,
+      "mean": 6.842105263157895,
+      "median": 10.0,
+      "sd_sample": 29.777439554682143,
+      "sd_population": 28.983231373175506,
+      "min": -45,
+      "max": 60
+    }
+  },
+  "categories": {
+    "meningkat": 10,
+    "tetap": 2,
+    "menurun": 7,
+    "persen_meningkat": 52.6316,
+    "persen_tetap": 10.5263,
+    "persen_menurun": 36.8421
+  },
+  "by_class": {
+    "3": {
+      "kelas": 3,
+      "n": 9,
+      "pre": {
+        "n": 9,
+        "sum": 440,
+        "mean": 48.888888888888886,
+        "median": 60.0,
+        "sd_sample": 36.209268304000716,
+        "sd_population": 34.1384255460827,
+        "min": 0,
+        "max": 100
+      },
+      "post": {
+        "n": 9,
+        "sum": 400,
+        "mean": 44.44444444444444,
+        "median": 30.0,
+        "sd_sample": 32.73419890233726,
+        "sd_population": 30.86209869406922,
+        "min": 15,
+        "max": 100
+      },
+      "gain": {
+        "n": 9,
+        "sum": -40,
+        "mean": -4.444444444444445,
+        "median": 0.0,
+        "sd_sample": 26.39181270352186,
+        "sd_population": 24.882439640620767,
+        "min": -45,
+        "max": 30
+      },
+      "meningkat": 4,
+      "tetap": 1,
+      "menurun": 4
+    },
+    "4": {
+      "kelas": 4,
+      "n": 10,
+      "pre": {
+        "n": 10,
+        "sum": 520,
+        "mean": 52.0,
+        "median": 45.0,
+        "sd_sample": 26.583202716502512,
+        "sd_population": 25.219040425836983,
+        "min": 20,
+        "max": 100
+      },
+      "post": {
+        "n": 10,
+        "sum": 690,
+        "mean": 69.0,
+        "median": 75.0,
+        "sd_sample": 16.6332999331662,
+        "sd_population": 15.7797338380595,
+        "min": 30,
+        "max": 80
+      },
+      "gain": {
+        "n": 10,
+        "sum": 170,
+        "mean": 17.0,
+        "median": 30.0,
+        "sd_sample": 30.203016773531452,
+        "sd_population": 28.653097563788805,
+        "min": -30,
+        "max": 60
+      },
+      "meningkat": 6,
+      "tetap": 1,
+      "menurun": 3
+    }
+  },
+  "sensitivity_pre0": {
+    "n_zero_pre": 2,
+    "zero_pre_codes": [
+      "G07-S01",
+      "G07-S06"
+    ],
+    "late_student_code_known": false,
+    "catatan": "Catatan sheet: satu siswa tidak mengerjakan pre-test karena terlambat. Ada dua siswa dengan pre-test 0, sehingga kode siswa terlambat tidak dapat dipastikan. Analisis utama memakai semua 19 siswa dengan nilai tercatat.",
+    "if_excluding_G07_S01": {
+      "excluded": "G07-S01",
+      "n": 18,
+      "mean_pre": 53.333333333333336,
+      "mean_post": 59.44444444444444,
+      "mean_gain": 6.111111111111111,
+      "sum_pre": 960,
+      "sum_post": 1070,
+      "sum_gain": 110
+    },
+    "if_excluding_G07_S06": {
+      "excluded": "G07-S06",
+      "n": 18,
+      "mean_pre": 53.333333333333336,
+      "mean_post": 59.72222222222222,
+      "mean_gain": 6.388888888888889,
+      "sum_pre": 960,
+      "sum_post": 1075,
+      "sum_gain": 115
+    },
+    "range_mean_pre": [
+      53.333333333333336,
+      53.333333333333336
+    ],
+    "range_mean_post": [
+      59.44444444444444,
+      59.72222222222222
+    ],
+    "range_mean_gain": [
+      6.111111111111111,
+      6.388888888888889
+    ]
+  },
+  "records": [
+    {
+      "no_absen": 3,
+      "student_code": "G07-S01",
+      "kelas": 3,
+      "pre": 0,
+      "post": 20,
+      "gain": 20,
+      "kategori": "Meningkat",
+      "catatan": "Pre-test 0; salah satu dari dua siswa pre-test 0 (1 siswa tercatat terlambat, kode tidak dapat dipastikan)."
+    },
+    {
+      "no_absen": 4,
+      "student_code": "G07-S02",
+      "kelas": 3,
+      "pre": 20,
+      "post": 50,
+      "gain": 30,
+      "kategori": "Meningkat",
+      "catatan": "—"
+    },
+    {
+      "no_absen": 8,
+      "student_code": "G07-S03",
+      "kelas": 3,
+      "pre": 100,
+      "post": 100,
+      "gain": 0,
+      "kategori": "Tetap",
+      "catatan": "Pre-test dan post-test 100 (ceiling); gain 0."
+    },
+    {
+      "no_absen": 13,
+      "student_code": "G07-S04",
+      "kelas": 3,
+      "pre": 40,
+      "post": 30,
+      "gain": -10,
+      "kategori": "Menurun",
+      "catatan": "—"
+    },
+    {
+      "no_absen": 17,
+      "student_code": "G07-S05",
+      "kelas": 3,
+      "pre": 60,
+      "post": 20,
+      "gain": -40,
+      "kategori": "Menurun",
+      "catatan": "Penurunan besar (-40)."
+    },
+    {
+      "no_absen": 18,
+      "student_code": "G07-S06",
+      "kelas": 3,
+      "pre": 0,
+      "post": 15,
+      "gain": 15,
+      "kategori": "Meningkat",
+      "catatan": "Pre-test 0; salah satu dari dua siswa pre-test 0 (1 siswa tercatat terlambat, kode tidak dapat dipastikan)."
+    },
+    {
+      "no_absen": 22,
+      "student_code": "G07-S07",
+      "kelas": 3,
+      "pre": 80,
+      "post": 60,
+      "gain": -20,
+      "kategori": "Menurun",
+      "catatan": "—"
+    },
+    {
+      "no_absen": 24,
+      "student_code": "G07-S08",
+      "kelas": 3,
+      "pre": 80,
+      "post": 90,
+      "gain": 10,
+      "kategori": "Meningkat",
+      "catatan": "—"
+    },
+    {
+      "no_absen": 26,
+      "student_code": "G07-S09",
+      "kelas": 3,
+      "pre": 60,
+      "post": 15,
+      "gain": -45,
+      "kategori": "Menurun",
+      "catatan": "Penurunan terbesar (-45)."
+    },
+    {
+      "no_absen": 28,
+      "student_code": "G07-S10",
+      "kelas": 4,
+      "pre": 100,
+      "post": 80,
+      "gain": -20,
+      "kategori": "Menurun",
+      "catatan": "Pre-test 100 (ceiling); post-test turun ke 80."
+    },
+    {
+      "no_absen": 32,
+      "student_code": "G07-S11",
+      "kelas": 4,
+      "pre": 80,
+      "post": 80,
+      "gain": 0,
+      "kategori": "Tetap",
+      "catatan": "Skor pre-test dan post-test sama (80); gain 0."
+    },
+    {
+      "no_absen": 37,
+      "student_code": "G07-S12",
+      "kelas": 4,
+      "pre": 40,
+      "post": 30,
+      "gain": -10,
+      "kategori": "Menurun",
+      "catatan": "—"
+    },
+    {
+      "no_absen": 39,
+      "student_code": "G07-S13",
+      "kelas": 4,
+      "pre": 20,
+      "post": 70,
+      "gain": 50,
+      "kategori": "Meningkat",
+      "catatan": "Kenaikan besar (+50)."
+    },
+    {
+      "no_absen": 44,
+      "student_code": "G07-S14",
+      "kelas": 4,
+      "pre": 50,
+      "post": 80,
+      "gain": 30,
+      "kategori": "Meningkat",
+      "catatan": "—"
+    },
+    {
+      "no_absen": 46,
+      "student_code": "G07-S15",
+      "kelas": 4,
+      "pre": 50,
+      "post": 80,
+      "gain": 30,
+      "kategori": "Meningkat",
+      "catatan": "—"
+    },
+    {
+      "no_absen": 47,
+      "student_code": "G07-S16",
+      "kelas": 4,
+      "pre": 80,
+      "post": 50,
+      "gain": -30,
+      "kategori": "Menurun",
+      "catatan": "—"
+    },
+    {
+      "no_absen": 51,
+      "student_code": "G07-S17",
+      "kelas": 4,
+      "pre": 40,
+      "post": 70,
+      "gain": 30,
+      "kategori": "Meningkat",
+      "catatan": "—"
+    },
+    {
+      "no_absen": 53,
+      "student_code": "G07-S18",
+      "kelas": 4,
+      "pre": 40,
+      "post": 70,
+      "gain": 30,
+      "kategori": "Meningkat",
+      "catatan": "—"
+    },
+    {
+      "no_absen": 54,
+      "student_code": "G07-S19",
+      "kelas": 4,
+      "pre": 20,
+      "post": 80,
+      "gain": 60,
+      "kategori": "Meningkat",
+      "catatan": "Kenaikan terbesar (+60)."
+    }
+  ],
+  "limitations": [
+    "Satu sesi (14 November 2026), tanpa kelompok kontrol dan tanpa pengukuran ulang; hubungan kausal dengan game tidak dapat disimpulkan.",
+    "N = 19 (9 Kelas 3, 10 Kelas 4), siswa hadir dari 54 nama di sheet dan tidak dipilih acak; daya statistik rendah.",
+    "Hanya statistik deskriptif; tidak ada uji signifikansi, interval kepercayaan, atau effect size.",
+    "Post-test memuat item menulis 40 poin yang tidak ada di pre-test; data hanya skor total sehingga sumbangan item menulis tidak dapat dipisahkan.",
+    "Format pre-test (5 x 20 poin) dan post-test (4 x 15 poin + menulis 40 poin) tidak identik.",
+    "Ceiling effect: dua siswa sudah pre-test 100; skor maksimum 100 membatasi ruang kenaikan siswa berkinerja tinggi.",
+    "Satu siswa tercatat terlambat dan tidak mengerjakan pre-test; ada dua siswa dengan pre-test 0, jadi identitas siswa terlambat tidak dapat dipastikan.",
+    "Tidak ada data item-level, durasi bermain, mode solo/mabar, atau keterlibatan per siswa."
+  ],
+  "assumptions": [
+    "Urutan baris HADIR di sheet dipakai apa adanya untuk G07-S01..G07-S19.",
+    "Kelas 3 dan Kelas 4 mengikuti kolom KELAS.",
+    "Nilai pre-test 0 diperlakukan sebagai nilai tercatat, kecuali pada analisis sensitivitas.",
+    "Gain dinyatakan dalam poin skala 0-100, bukan persen.",
+    "Mean Gain = rata-rata gain individual = Mean Post-test - Mean Pre-test karena semua siswa punya pasangan."
+  ],
+  "verification": {
+    "source_hadir_rows": 19,
+    "source_total_names": 54,
+    "sum_pre": 960,
+    "sum_post": 1090,
+    "sum_gain": 130,
+    "mean_gain_equals_mean_post_minus_mean_pre": true,
+    "all_rows_gain_equals_post_minus_pre": true,
+    "all_rows_category_matches_sign": true,
+    "pandas_matches_statistics_module": true,
+    "n_grades": {
+      "3": 9,
+      "4": 10
+    }
+  }
+}

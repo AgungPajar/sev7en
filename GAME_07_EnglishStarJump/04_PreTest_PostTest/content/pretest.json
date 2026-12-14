@@ -1,0 +1,49 @@
+{
+  "instruction": "Baca setiap soal dengan teliti. Pilih satu jawaban yang benar dengan melingkari huruf a, b, atau c. Untuk soal isian, tulis jawaban singkat pada garis yang tersedia.",
+  "items": [
+    {
+      "n": 1,
+      "type": "mcq",
+      "level": "easy",
+      "q": "___ is this? It is a sofa.",
+      "correct": "What",
+      "wrong": ["How many", "Where"]
+    },
+    {
+      "n": 2,
+      "type": "mcq",
+      "level": "easy",
+      "q": "How many chairs are there? ___ four chairs.",
+      "correct": "There are",
+      "wrong": ["There is", "It is"]
+    },
+    {
+      "n": 3,
+      "type": "mcq",
+      "level": "easy",
+      "q": "The picture is ___ the wall.",
+      "correct": "on",
+      "wrong": ["in", "under"]
+    },
+    {
+      "n": 4,
+      "type": "short",
+      "level": "easy",
+      "q": "Lengkapi jawaban: 'What is this?'  'It is ______ sofa.'",
+      "answer_text": "a",
+      "explain": "Satu benda memakai kata 'a': a sofa."
+    },
+    {
+      "n": 5,
+      "type": "mcq",
+      "level": "tricky",
+      "q": "Which sentence is correct?",
+      "correct": "There are two lamps in the living room.",
+      "wrong": [
+        "There is two lamps in the living room.",
+        "There are a sofa in the living room."
+      ],
+      "explain": "Banyak benda memakai 'There are'. Satu benda memakai 'There is'."
+    }
+  ]
+}

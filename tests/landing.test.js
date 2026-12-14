@@ -62,6 +62,6 @@ describe('landing page — join dialog', () => {
     page.el('joinCode').value = ' abc123 ';
     page.el('joinName').value = '  Tim A  ';
     page.call('doJoin');
-    assert.equal(page.location.href, '/game.html?code=ABC123&team=Tim%20A#join');
+    assert.equal(page.location.href, './game.html?code=ABC123&team=Tim%20A#join');
   });
 });

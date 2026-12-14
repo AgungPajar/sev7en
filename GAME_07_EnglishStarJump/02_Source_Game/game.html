@@ -1,0 +1,3606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Star Jump - Bimbel Agrita</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f172a;
+      height: 100vh;
+      width: 100vw;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; }
+
+    /* Top HUD (Score, Altitude, Timer) */
+    .hud {
+      position: fixed; top: 14px; left: 18px; right: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 10; pointer-events: none;
+    }
+    .hud-box {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 8px 18px;
+      color: #fff;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+      pointer-events: auto;
+    }
+    .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #93c5fd; font-weight: 800; }
+    .stat-val { font-size: 24px; font-weight: 900; color: #fbbf24; }
+    .zone-badge {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff; font-weight: 800; font-size: 12px;
+      padding: 5px 12px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    /* Question Box (Top Center) */
+    .question-container {
+      position: fixed; top: 78px; left: 50%; transform: translateX(-50%);
+      width: min(740px, 92vw);
+      background: rgba(255, 255, 255, 0.95);
+      border: 4px solid #fbbf24;
+      border-radius: 22px;
+      padding: 12px 24px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      z-index: 10;
+    }
+    .q-header {
+      display: flex; justify-content: center; align-items: center; gap: 10px;
+      margin-bottom: 4px;
+    }
+    .q-number {
+      background: #2563eb; color: #fff;
+      font-weight: 900; font-size: 12px; letter-spacing: 1px;
+      padding: 3px 12px; border-radius: 99px;
+      text-transform: uppercase;
+    }
+    .q-emoji { font-size: 28px; }
+    .q-text {
+      font-size: clamp(18px, 2.5vw, 26px);
+      font-weight: 800; color: #0f172a; line-height: 1.25;
+    }
+
+    /* Controls Hint Bottom */
+    .bottom-bar {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85); color: #e2e8f0;
+      padding: 7px 18px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.18); z-index: 10;
+      display: flex; gap: 14px; align-items: center; white-space: nowrap;
+    }
+    .key-badge {
+      background: #fbbf24; color: #0f172a; font-weight: 900;
+      padding: 2px 7px; border-radius: 6px; margin: 0 2px;
+    }
+
+    /* Start / Game Over Modal */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 50;
+    }
+    .modal-card {
+      background: #ffffff; color: #0f172a;
+      width: min(480px, 92vw); border-radius: 28px;
+      padding: 28px; text-align: center;
+      border: 5px solid #fbbf24;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .modal-card h1 { font-size: 28px; font-weight: 900; color: #1d4ed8; margin-bottom: 6px; }
+    .modal-card p { font-size: 14px; color: #475569; margin-bottom: 18px; line-height: 1.45; }
+    .setting-row { margin-bottom: 14px; text-align: left; }
+    .setting-row label { display: block; font-size: 11px; font-weight: 800; color: #334155; margin-bottom: 5px; text-transform: uppercase; }
+    .setting-row select, .setting-row input {
+      width: 100%; padding: 9px 12px; border-radius: 12px;
+      border: 2px solid #cbd5e1; font-size: 14px; font-weight: 700; color: #0f172a;
+    }
+    .btn-play {
+      width: 100%; background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff; border: none; padding: 13px; border-radius: 16px;
+      font-size: 19px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(234, 88, 12, 0.4);
+      transition: transform 0.15s;
+    }
+    .btn-play:hover { transform: scale(1.02); }
+    .btn-small {
+      background: #3b82f6; color: white; border: none; padding: 6px 12px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12px;
+    }
+    .btn-small:hover { background: #2563eb; }
+    /* Layar kecil: HUD dipadatkan supaya scene 3D tetap lega */
+    @media (max-width: 640px) {
+      .hud { top: 8px; left: 8px; right: 8px; gap: 6px; }
+      .hud-box { padding: 4px 8px; gap: 8px; border-radius: 12px; }
+      .stat-label { font-size: 8px; letter-spacing: .5px; }
+      #team-display { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .stat-val { font-size: 16px; }
+      .zone-badge { display: none; }
+      .btn-small { font-size: 10px; padding: 4px 8px; }
+      .question-container { top: 62px; padding: 8px 12px; border-width: 3px; border-radius: 16px; width: min(94vw, 560px); }
+      .q-number { font-size: 10px; padding: 2px 8px; }
+      .q-emoji { font-size: 20px; }
+      .q-text { font-size: 15px; }
+      .bottom-bar { font-size: 10px; gap: 6px; padding: 5px 8px; white-space: normal; flex-wrap: wrap; justify-content: center; max-width: 96vw; }
+      .key-badge { padding: 1px 4px; font-size: 10px; }
+    }
+    @media (max-height: 520px) {
+      .hud { top: 6px; left: 6px; right: 6px; }
+      .hud-box { padding: 2px 7px; gap: 8px; }
+      .stat-label { font-size: 8px; }
+      .stat-val { font-size: 15px; }
+      .zone-badge { font-size: 9px; padding: 2px 6px; }
+      .question-container { top: 38px; padding: 4px 8px; border-width: 3px; width: min(96vw, 620px); border-radius: 14px; }
+      .q-number { font-size: 8px; padding: 1px 6px; }
+      .q-emoji { font-size: 14px; }
+      .q-text { font-size: 12px; }
+      .bottom-bar { font-size: 9px; padding: 4px 8px; gap: 6px; }
+      .key-badge { font-size: 9px; padding: 1px 4px; }
+    }
+  </style>
+</head>
+<body>
+<!-- @vs-only -->
+<script id="early-join-hide">
+(function(){
+  try{
+    var hasJoin = location.hash.indexOf('join')>=0 || new URLSearchParams(location.search).has('code');
+    if(hasJoin){
+      var style=document.createElement('style');
+      style.id='early-join-hide-style';
+      style.textContent='#modal{display:none !important} #vs-modal{display:flex !important}';
+      document.head.appendChild(style);
+    }
+  }catch(e){}
+})();
+</script>
+<!-- @/vs-only -->
+
+  <!-- Top HUD -->
+  <div class="hud">
+    <div class="hud-box">
+      <div>
+        <div class="stat-label" id="team-display">TIM BINTANG A</div>
+        <div class="stat-val" id="score-val">0</div>
+      </div>
+      <div style="border-left:1px solid rgba(255,255,255,0.2); padding-left:14px;">
+        <div class="stat-label">KETINGGIAN</div>
+        <div class="stat-val" id="alt-val" style="color:#4ade80;">0m</div>
+      </div>
+      <div class="zone-badge" id="zone-badge">🌱 Bumi / Tanah</div>
+    </div>
+
+    <div class="hud-box">
+      <div>
+        <div class="stat-label">SISA WAKTU</div>
+        <div class="stat-val" id="timer-val" style="color:#38bdf8;">03:00</div>
+      </div>
+      <button class="btn-small" onclick="openMenu()">⚙️ Menu</button>
+    </div>
+  </div>
+
+  <!-- Question Banner -->
+  <div class="question-container">
+    <div class="q-header">
+      <span class="q-number" id="q-counter">TANGGA 1</span>
+      <span class="q-emoji" id="q-emoji">🍎</span>
+    </div>
+    <div class="q-text" id="q-text">Loading question...</div>
+  </div>
+
+  <!-- Bottom Control Hint -->
+  <div class="bottom-bar">
+    <span>⬅️ Lompat Kiri: <span class="key-badge">Panah Kiri</span> / <span class="key-badge">A</span> / Klik Kiri</span>
+    <span>|</span>
+    <span>➡️ Lompat Kanan: <span class="key-badge">Panah Kanan</span> / <span class="key-badge">D</span> / Klik Kanan</span>
+  </div>
+
+  <!-- Start / End Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-card">
+      <div style="font-size: 50px; margin-bottom: 4px;">⭐🚀</div>
+      <h1 id="modal-title">ENGLISH STAR JUMP</h1>
+      <p id="modal-desc">Lompat naik dari <b>Tanah ➡️ Awan ➡️ Luar Angkasa</b>! Setiap jawaban benar akan menaikkan bintangmu ke tangga awan berikutnya!</p>
+
+      <div class="setting-row">
+        <label>Nama Tim di Laptop Ini:</label>
+        <input type="text" id="team-input" value="TIM BINTANG A" />
+      </div>
+
+      <div class="setting-row">
+        <label>Pilih Tema Soal:</label>
+        <select id="topic-select">
+          <option value="living_room">🏠 Talking about My Living Room (50 soal)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label>Durasi 1 Match (Cepat-cepatan Naik Tangga):</label>
+        <select id="duration-select">
+          <option value="120">⏱️ 2 Menit (Sprint)</option>
+          <option value="180" selected>⏱️ 3 Menit (Normal)</option>
+          <option value="300">⏱️ 5 Menit (Marathon)</option>
+          <option value="9999">♾️ Tanpa Batas Waktu (Latihan)</option>
+        </select>
+      </div>
+
+            <button class="btn-play" onclick="startGame()">🚀 MULAI NAIK TANGGA!<!-- @vs-only --> (Solo)<!-- @/vs-only --></button>
+      <!-- @vs-only -->
+      <button class="btn-play" style="margin-top:10px;background:linear-gradient(135deg,#3b82f6,#1d4ed8)" onclick="vsOpenJoin()">👥 GABUNG MABAR — Masuk Kode Room</button>
+      <p style="margin-top:8px;font-size:11px;color:#64748b">Mabar = masuk kode dari admin & tunggu di lobby sampai host “Mulai”.</p>
+<!-- @/vs-only -->
+    </div>
+  </div>
+
+  
+<!-- @vs-only -->
+<!-- ================= VS MODE OVERLAY (Opsi A) ================= -->
+<div id="vs-bar" style="position:fixed;top:78px;right:18px;z-index:11;display:none;gap:10px;align-items:center">
+  <span id="vs-code-badge" style="background:#0f172a;color:#fbbf24;font-weight:900;padding:6px 12px;border-radius:999px;border:2px solid #fbbf24;font-size:13px;letter-spacing:1px">KODE —</span>
+  <span id="vs-live-dot" style="width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;display:inline-block"></span>
+  <span id="vs-teams-count" style="color:#fff;font-weight:800;font-size:12px;background:rgba(15,23,42,.8);padding:4px 10px;border-radius:999px">0 tim</span>
+</div>
+<div id="vs-leaderboard" style="position:fixed;top:118px;right:18px;z-index:11;display:none;min-width:220px;max-width:280px;background:rgba(15,23,42,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 10px 8px;color:#e2e8f0;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <b style="letter-spacing:.6px">🏆 LEADERBOARD</b><span id="vs-lb-timer" style="color:#38bdf8;font-weight:900">—</span>
+  </div>
+  <div id="vs-lb-list"></div>
+</div>
+
+<style>
+#vs-modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.78);backdrop-filter:blur(8px)}
+#vs-modal .vs-card{background:#fff;width:min(520px,94vw);border-radius:24px;padding:22px;border:4px solid #fbbf24;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+#vs-modal h2{font-size:20px;font-weight:900;color:#1d4ed8;margin-bottom:4px}
+#vs-modal p{font-size:13px;color:#475569;margin-bottom:12px}
+.vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vs-input, .vs-select{width:100%;padding:10px 12px;border-radius:12px;border:2px solid #cbd5e1;font-weight:700;font-size:14px}
+.vs-btn{width:100%;padding:12px;border-radius:14px;border:none;font-weight:900;cursor:pointer}
+.vs-btn-primary{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff}
+.vs-btn-accent{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
+.vs-btn-ghost{background:#f1f5f9;color:#0f172a}
+.vs-code{font-family:monospace;letter-spacing:3px;font-size:28px;font-weight:900;color:#0f172a;background:#fef3c7;border:2px dashed #f59e0b;border-radius:12px;padding:8px 14px;text-align:center}
+.vs-lobby-team{padding:8px 10px;border-radius:10px;border:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+/* Layar hasil akhir (ronde selesai): pemenang + klasemen + jalan kembali ke lobby */
+#vs-result{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.82);backdrop-filter:blur(6px);padding:16px}
+#vs-result .vs-result-card{width:min(560px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#ffffff,#f8fafc);border-radius:24px;border:4px solid #fbbf24;box-shadow:0 24px 60px rgba(0,0,0,.5);padding:22px 24px 18px;text-align:center}
+.vs-result-kicker{font-size:11px;font-weight:900;letter-spacing:2px;color:#b45309;text-transform:uppercase}
+.vs-result-trophy{font-size:52px;line-height:1;margin:4px 0 2px}
+#vs-result-title{margin:0;font-size:clamp(22px,4.6vw,34px);font-weight:900;color:#0f172a;line-height:1.12;overflow-wrap:anywhere}
+.vs-result-sub{margin:6px 0 10px;font-size:13px;font-weight:700;color:#475569}
+#vs-result-champion{font-size:14px;font-weight:800;color:#1d4ed8;margin-bottom:10px}
+#vs-result-list{display:grid;gap:5px;max-height:34vh;overflow:auto;text-align:left;margin:6px 0 12px}
+.vs-result-row{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:10px;background:#f1f5f9;border:1px solid #e2e8f0;font-size:12.5px;font-weight:700;color:#0f172a}
+.vs-result-row.me{border-color:#3b82f6;background:rgba(59,130,246,.12)}
+.vs-result-row .rk{width:24px;flex:none;text-align:center;font-weight:900;color:#b45309}
+.vs-result-row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs-result-row .sc{font-variant-numeric:tabular-nums;color:#1d4ed8;font-weight:900}
+#vs-result-note{font-size:12px;color:#64748b;margin:10px 0 0}
+#vs-result .vs-result-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#vs-result .vs-btn{width:auto;padding:12px 18px}
+</style>
+
+<div id="vs-modal">
+  <div class="vs-card" id="vs-card-create">
+    <h2>⚔️ Buat Room VS</h2>
+    <p>Admin bikin room, share kode ke kelompok. Max 10 tim.</p>
+    <div style="display:grid;gap:10px">
+      <label style="font-size:11px;font-weight:800;color:#334155">PASSWORD ADMIN</label>
+      <input id="vs-admin-pass" class="vs-input" type="password" placeholder="admin (ganti via ENV)"/>
+      <div class="vs-grid">
+        <div><label style="font-size:11px;font-weight:800">TEMA</label><select id="vs-materi" class="vs-select"><option value="living_room">🏠 Living Room</option></select></div>
+        <div><label style="font-size:11px;font-weight:800">DURASI</label><select id="vs-duration" class="vs-select"><option value="180">3 menit</option><option value="300">5 menit</option><option value="600">10 menit</option><option value="9000">♾️ Tanpa batas</option></select></div>
+      </div>
+      <button class="vs-btn vs-btn-primary" onclick="vsCreateRoom()">Buat Room + Dapatkan Kode</button>
+      <div id="vs-create-result" style="display:none">
+        <div class="vs-code" id="vs-code-display">—</div>
+        <p style="text-align:center;margin:8px 0 0">Share kode ini / link: <span id="vs-share-link" style="font-weight:800;word-break:break-all"></span> <button class="vs-btn vs-btn-ghost" style="margin-top:8px" onclick="vsCopyLink()">📋 Salin Link</button></p>
+        <div id="vs-lobby-host" style="margin-top:10px;max-height:180px;overflow:auto;display:grid;gap:6px"></div>
+        <button class="vs-btn vs-btn-accent" style="margin-top:10px" id="vs-host-start" onclick="vsStartGame()">▶️ MULAI MABAR (semua tim serentak)</button>
+      </div>
+      <button class="vs-btn vs-btn-ghost" onclick="vsClose()">Tutup</button>
+      <p id="vs-create-err" style="color:#ef4444;font-weight:800;display:none"></p>
+    </div>
+  </div>
+  <div class="vs-card" id="vs-card-join" style="display:none">
+    <h2>🚪 Join Room</h2>
+    <p>Masukkan kode dari admin + nama kelompok (1 device = 1 kelompok)</p>
+    <div style="display:grid;gap:10px">
+      <input id="vs-join-code" class="vs-input" placeholder="Kode 6 huruf, mis. 7X9KQ2" maxlength="6" style="text-transform:uppercase;letter-spacing:2px;font-weight:900;text-align:center"/>
+      <input id="vs-join-name" class="vs-input" placeholder="Nama tim, mis. KELOMPOK BINTANG 2" maxlength="24"/>
+      <button class="vs-btn vs-btn-primary" onclick="vsJoinRoom()">Join Lobby</button>
+      <div id="vs-join-lobby" style="display:none">
+        <p style="font-weight:800;color:#0f172a">Menunggu host memulai… <span id="vs-join-status">lobby</span></p>
+        <div id="vs-lobby-guest" style="max-height:180px;overflow:auto;display:grid;gap:6px"></div>
+      </div>
+      <button class="vs-btn vs-btn-ghost" onclick="vsClose()">Tutup</button>
+      <p id="vs-join-err" style="color:#ef4444;font-weight:800;display:none"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Layar GAME OVER untuk pemain (mode VS): pemenang + klasemen akhir -->
+<div id="vs-result">
+  <div class="vs-result-card">
+    <div class="vs-result-kicker" id="vs-result-kicker">GAME OVER</div>
+    <div class="vs-result-trophy" id="vs-result-trophy">🏆</div>
+    <h2 id="vs-result-title">SELESAI</h2>
+    <p class="vs-result-sub" id="vs-result-sub">Menunggu hasil resmi…</p>
+    <div id="vs-result-champion"></div>
+    <div id="vs-result-list"></div>
+    <div class="vs-result-actions">
+      <button class="vs-btn vs-btn-accent" id="vs-result-lobby-btn" onclick="vsBackToLobby()">KEMBALI KE LOBI</button>
+    </div>
+    <p id="vs-result-note">Lobi tetap aktif — host bisa memulai ronde berikutnya kapan saja.</p>
+  </div>
+</div>
+<!-- @vs-only -->
+<style>
+  /* Mode penonton admin: HUD game disembunyikan; spectator menggambar UI-nya
+     sendiri di canvas (grid kamera tim). */
+  body.spectate-mode .hud,
+  body.spectate-mode .question-container,
+  body.spectate-mode .bottom-bar,
+  body.spectate-mode #modal,
+  body.spectate-mode #vs-bar,
+  body.spectate-mode #vs-leaderboard,
+  body.spectate-mode #vs-result,
+  body.spectate-mode #vs-modal { display: none !important; }
+  body.spectate-mode canvas { cursor: default; }
+</style>
+<!-- @/vs-only -->
+
+  <canvas id="gameCanvas"></canvas>
+
+  <script>
+    // --- 1. BANK SOAL TEMA TUNGGAL: TALKING ABOUT MY LIVING ROOM ---
+    // 50 soal gabungan quiz_a (1-25) + quiz_b (26-50), dua pilihan jawaban.
+    // id dipakai pelacak anti-ulang; topic tunggal agar menu tema sederhana.
+    const QUESTION_BANK = [
+      { id: 1, topic: 'living_room', emoji: '🛋️', q: 'We sit on a ___ in the living room.', correct: 'sofa', wrong: 'lamp' },
+      { id: 2, topic: 'living_room', emoji: '💡', q: 'Is there a lamp on the table?', correct: 'Yes, there is.', wrong: 'Yes, it is.' },
+      { id: 3, topic: 'living_room', emoji: '💡', q: 'The ___ is on the table. It gives light.', correct: 'lamp', wrong: 'carpet' },
+      { id: 4, topic: 'living_room', emoji: '🧶', q: 'It is soft and it is on the floor. What is it?', correct: 'A carpet', wrong: 'A window' },
+      { id: 5, topic: 'living_room', emoji: '🪟', q: 'We open the ___ to let in fresh air.', correct: 'window', wrong: 'sofa' },
+      { id: 6, topic: 'living_room', emoji: '🛋️', q: 'Is a sofa soft?', correct: 'Yes, it is.', wrong: 'Yes, there is.' },
+      { id: 7, topic: 'living_room', emoji: '🪟', q: 'There is a long ___ on the window.', correct: 'curtain', wrong: 'table' },
+      { id: 8, topic: 'living_room', emoji: '📺', q: 'We watch cartoons on it. What is it?', correct: 'A television', wrong: 'A carpet' },
+      { id: 9, topic: 'living_room', emoji: '🪑', q: 'The chairs ___ in the living room.', correct: 'are', wrong: 'is' },
+      { id: 10, topic: 'living_room', emoji: '🪟', q: 'Are there two windows in the room?', correct: 'Yes, there are.', wrong: 'Yes, they do.' },
+      { id: 11, topic: 'living_room', emoji: '🖼️', q: 'There ___ a picture on the wall.', correct: 'is', wrong: 'are' },
+      { id: 12, topic: 'living_room', emoji: '🪑', q: 'How many legs does a usual chair have?', correct: 'Four', wrong: 'Two' },
+      { id: 13, topic: 'living_room', emoji: '🪑', q: '___ many chairs are there?', correct: 'How', wrong: 'What' },
+      { id: 14, topic: 'living_room', emoji: '🪟', q: 'Are there curtains in the living room?', correct: 'Yes, there are.', wrong: 'Yes, there is.' },
+      { id: 15, topic: 'living_room', emoji: '💡', q: 'The lamp is ___ the table.', correct: 'on', wrong: 'in' },
+      { id: 16, topic: 'living_room', emoji: '📺', q: 'Do we watch television in the living room?', correct: 'Yes, we do.', wrong: 'Yes, we are.' },
+      { id: 17, topic: 'living_room', emoji: '🛋️', q: 'Which one is furniture?', correct: 'A sofa', wrong: 'A window' },
+      { id: 18, topic: 'living_room', emoji: '🛋️', q: 'There are two ___ in the living room.', correct: 'sofas', wrong: 'sofa' },
+      { id: 19, topic: 'living_room', emoji: '🪟', q: 'Is the curtain blue?', correct: 'Yes, it is.', wrong: 'Yes, there is.' },
+      { id: 20, topic: 'living_room', emoji: '🏠', q: 'What do we call the room where we watch television with our family?', correct: 'The living room', wrong: 'The kitchen' },
+      { id: 21, topic: 'living_room', emoji: '🪟', q: 'The ___ are on the window. They are yellow.', correct: 'curtains', wrong: 'curtain' },
+      { id: 22, topic: 'living_room', emoji: '🧶', q: 'Is the carpet soft?', correct: 'Yes, it is.', wrong: 'Yes, there is.' },
+      { id: 23, topic: 'living_room', emoji: '🖼️', q: 'There is a big ___ on the wall. We look at it.', correct: 'picture', wrong: 'carpet' },
+      { id: 24, topic: 'living_room', emoji: '💡', q: 'Which one gives light?', correct: 'A lamp', wrong: 'A carpet' },
+      { id: 25, topic: 'living_room', emoji: '🛋️', q: 'How many sofas are there? There ___ one sofa.', correct: 'is', wrong: 'are' },
+      { id: 26, topic: 'living_room', emoji: '☕', q: 'We put a cup on the ___.', correct: 'table', wrong: 'carpet' },
+      { id: 27, topic: 'living_room', emoji: '🧶', q: 'Is there a carpet in the living room?', correct: 'Yes, there is.', wrong: 'Yes, it is.' },
+      { id: 28, topic: 'living_room', emoji: '🪟', q: 'How many windows ___ there?', correct: 'are', wrong: 'is' },
+      { id: 29, topic: 'living_room', emoji: '🔤', q: 'How many letters are in the word \'chair\'?', correct: 'Five', wrong: 'Four' },
+      { id: 30, topic: 'living_room', emoji: '💡', q: 'Does a lamp give light?', correct: 'Yes, it does.', wrong: 'Yes, it is.' },
+      { id: 31, topic: 'living_room', emoji: '📺', q: 'The television ___ in the living room.', correct: 'is', wrong: 'are' },
+      { id: 32, topic: 'living_room', emoji: '🪟', q: 'We look out of the ___ to see the garden.', correct: 'window', wrong: 'picture' },
+      { id: 33, topic: 'living_room', emoji: '🖼️', q: 'There are three ___ on the wall.', correct: 'pictures', wrong: 'picture' },
+      { id: 34, topic: 'living_room', emoji: '🪑', q: 'Can we sit on a chair?', correct: 'Yes, we can.', wrong: 'Yes, we do.' },
+      { id: 35, topic: 'living_room', emoji: '🪟', q: 'The windows ___ big.', correct: 'are', wrong: 'is' },
+      { id: 36, topic: 'living_room', emoji: '🏠', q: 'A living room is a room in a ___.', correct: 'house', wrong: 'school' },
+      { id: 37, topic: 'living_room', emoji: '🪟', q: 'Do curtains cover the window?', correct: 'Yes, they do.', wrong: 'Yes, there are.' },
+      { id: 38, topic: 'living_room', emoji: '🪟', q: '___ is the window? It is near the door.', correct: 'Where', wrong: 'How many' },
+      { id: 39, topic: 'living_room', emoji: '🪑', q: 'Are the chairs around the table?', correct: 'Yes, they are.', wrong: 'Yes, there are.' },
+      { id: 40, topic: 'living_room', emoji: '🛋️', q: 'There is a sofa, a table, ___ four chairs in the living room.', correct: 'and', wrong: 'but' },
+      { id: 41, topic: 'living_room', emoji: '🧶', q: 'Which one is usually on the floor in a living room?', correct: 'A carpet', wrong: 'A picture' },
+      { id: 42, topic: 'living_room', emoji: '🖼️', q: 'How many pictures are there? There is ___ picture.', correct: 'one', wrong: 'two' },
+      { id: 43, topic: 'living_room', emoji: '🛏️', q: 'Is there a bed in the living room?', correct: 'No, there isn\'t.', wrong: 'No, there aren\'t.' },
+      { id: 44, topic: 'living_room', emoji: '📺', q: 'There is ___ old television in the corner.', correct: 'an', wrong: 'a' },
+      { id: 45, topic: 'living_room', emoji: '🛋️', q: 'Do you sit on a sofa with your family?', correct: 'Yes, we do.', wrong: 'Yes, we are.' },
+      { id: 46, topic: 'living_room', emoji: '🪑', q: 'There ___ a table and two chairs in the room.', correct: 'is', wrong: 'are' },
+      { id: 47, topic: 'living_room', emoji: '🪟', q: 'Which one is made of glass?', correct: 'A window', wrong: 'A sofa' },
+      { id: 48, topic: 'living_room', emoji: '🪑', q: 'Where ___ the chairs?', correct: 'are', wrong: 'is' },
+      { id: 49, topic: 'living_room', emoji: '🏠', q: 'Are there many things in a living room?', correct: 'Yes, there are.', wrong: 'Yes, there is.' },
+      { id: 50, topic: 'living_room', emoji: '🛋️', q: 'My living room ___ a big sofa.', correct: 'has', wrong: 'have' },
+    ];
+
+    // --- 1b. PEMILIHAN SOAL ANTI-ULANG ---
+    // Soal yang sudah pernah tampil tetap boleh muncul lagi, tetapi bobotnya
+    // ditekan dan diberi jeda beberapa soal supaya variasi tetap terjaga.
+    // Riwayat disimpan per tab (ikut bertahan antar ronde di lobby yang sama);
+    // refresh halaman memulai riwayat baru.
+    const QUESTION_REPEAT_BASE = 0.03;   // soal yang sudah tampil = 3% bobot soal baru
+    const QUESTION_REPEAT_DECAY = 0.20;  // tiap kemunculan berikutnya dikali 0.20
+    const QUESTION_RECENT_WINDOW = 6;    // jeda lunak: soal dalam 6 soal terakhir sangat ditekan (bukan dilarang total)
+    const QUESTION_RECENT_FACTOR = 0.05; // pengali tambahan bila masih di dalam jeda
+    const questionStats = new Map();
+    let questionPickSeq = 0;
+
+    function questionKey(q) {
+      return (q && q.id != null) ? q.id : (q ? q.q : '');
+    }
+
+    function questionWeight(q) {
+      const st = questionStats.get(questionKey(q));
+      if (!st || !st.shown) return 1;
+      let w = QUESTION_REPEAT_BASE * Math.pow(QUESTION_REPEAT_DECAY, st.shown - 1);
+      if (questionPickSeq - st.lastShown < QUESTION_RECENT_WINDOW) w *= QUESTION_RECENT_FACTOR;
+      return Math.max(w, 1e-6);
+    }
+
+    function pickQuestion(pool) {
+      if (!Array.isArray(pool) || !pool.length) return null;
+      const weights = new Array(pool.length);
+      let total = 0;
+      for (let i = 0; i < pool.length; i++) {
+        const w = questionWeight(pool[i]);
+        weights[i] = w;
+        total += w;
+      }
+      if (!isFinite(total) || total <= 0) {
+        return pool[Math.floor(Math.random() * pool.length)] || null;
+      }
+      let r = Math.random() * total;
+      for (let i = 0; i < pool.length; i++) {
+        r -= weights[i];
+        if (r < 0) return pool[i];
+      }
+      return pool[pool.length - 1];
+    }
+
+    function noteQuestionShown(q) {
+      if (!q) return;
+      questionPickSeq++;
+      const key = questionKey(q);
+      const st = questionStats.get(key) || { shown: 0, lastShown: 0 };
+      st.shown++;
+      st.lastShown = questionPickSeq;
+      questionStats.set(key, st);
+    }
+
+    // --- 2. WEB AUDIO SFX ---
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(type) {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      if (type === 'jump') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.18);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.2);
+      } else if (type === 'correct') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.2, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.008, now + i * 0.06 + 0.22);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.22);
+        });
+      } else if (type === 'wrong') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.linearRampToValueAtTime(85, now + 0.45);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.45);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.45);
+      }
+    }
+
+    // --- 3. WORLD, CAMERA & CLIMBING STATE ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    // Renderer 3D menggambar pada resolusi device; DPR dibatasi 2 supaya ringan.
+    let DPR = 1;
+
+    function resizeViewport() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      DPR = Math.min(2, window.devicePixelRatio || 1);
+      if (typeof DPR !== 'number' || !isFinite(DPR) || DPR <= 0) DPR = 1;
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      STEP_X = Math.min(230, W * 0.23);
+    }
+
+    const STEP_Y = 210; // Vertical distance between stairs
+    let STEP_X = Math.min(230, W * 0.23); // Horizontal spread of left/right options
+    resizeViewport();
+    window.addEventListener('resize', resizeViewport);
+
+    // Camera in World Coordinates (As player climbs up, worldY becomes more negative)
+    const cam = {
+      x: 0, y: 0,
+      targetX: 0, targetY: 0
+    };
+
+    // Staircase History & Current Choices
+    letitedPlatforms = []; // Past platforms we climbed
+    let currentBasePlat = null;
+    let leftOptionPlat = null;
+    let rightOptionPlat = null;
+
+    // Star-Pou Character in World Coordinates
+    const star = {
+      wx: 0, wy: 0,
+      startX: 0, startY: 0,
+      targetX: 0, targetY: 0,
+      progress: 0,
+      state: 'idle', // 'idle', 'jumping', 'celebrating', 'falling'
+      expression: 'happy',
+      scaleX: 1, scaleY: 1,
+      vy: 0, rotation: 0,
+      chosenPlat: null
+    };
+
+    // Parallax Clouds & Stars
+    let bgClouds = [];
+    let spaceStars = [];
+    let fgClouds = [];
+    let particles = [];
+    let floatingTexts = [];
+
+    function initEnvironment() {
+      bgClouds = [];
+      for (let i = 0; i < 18; i++) {
+        bgClouds.push({
+          offsetX: (Math.random() - 0.5) * W * 1.8,
+          worldY: -i * 180 - Math.random() * 120,
+          scale: 0.6 + Math.random() * 0.7,
+          speed: (Math.random() * 0.4 + 0.15) * (Math.random() < 0.5 ? 1 : -1),
+          worldZ: -(800 + Math.random() * 2000)
+        });
+      }
+      spaceStars = [];
+      for (let i = 0; i < 120; i++) {
+        spaceStars.push({
+          rx: Math.random(),
+          ry: Math.random(),
+          size: 1 + Math.random() * 2.5,
+          blinkSpeed: 0.002 + Math.random() * 0.006,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      // Awan tipis di depan kamera: memperkuat kesan kedalaman 3D.
+      fgClouds = [];
+      for (let i = 0; i < 4; i++) {
+        const side = i < 2 ? -1 : 1;
+        fgClouds.push({
+          offsetX: side * W * (0.5 + Math.random() * 0.45),
+          offsetY: -320 + Math.random() * 150,
+          zOff: 210 + Math.random() * 140,
+          scale: 0.9 + Math.random() * 0.7,
+          speed: side * (0.25 + Math.random() * 0.35)
+        });
+      }
+    }
+    initEnvironment();
+
+    // Game Progress Variables
+    let activePool = [];
+    let currentQuestion = null;
+    let floorLevel = 0; // 0 = Ground, 1+ = Stairs climbed
+    let score = 0;
+    let streak = 0;
+    let timeLeft = 180;
+    let timerInterval = null;
+    let gameRunning = false;
+
+    // Penalti jawaban salah: poin dipotong 50%, tidak pernah di bawah 100.
+    const MIN_SCORE = 100;
+    const WRONG_SCORE_FACTOR = 0.5;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // --- 4. GAME INITIALIZATION & CLIMBING FLOW ---
+    window.openMenu = () => {
+      gameRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('modal-title').textContent = 'PENGATURAN MATCH';
+      document.getElementById('modal').style.display = 'flex';
+    };
+
+    window.startGame = () => {
+      const topic = document.getElementById('topic-select').value;
+      const duration = parseInt(document.getElementById('duration-select').value, 10);
+      const teamName = document.getElementById('team-input').value.trim() || 'TIM BINTANG A';
+
+      document.getElementById('team-display').textContent = teamName.toUpperCase();
+      document.getElementById('modal').style.display = 'none';
+
+      const filtered = topic === 'all'
+        ? QUESTION_BANK
+        : QUESTION_BANK.filter(q => q.topic === topic);
+
+      // Topik tak dikenal tidak boleh membuat pool kosong: pakai seluruh bank.
+      activePool = shuffle(filtered.length ? filtered : QUESTION_BANK);
+      currentQuestion = null;
+      floorLevel = 0;
+      score = 0;
+      streak = 0;
+      timeLeft = duration;
+      gameRunning = true;
+
+      // Reset World at Ground (0, 0)
+      currentBasePlat = {
+        wx: 0, wy: 0, w: 220, h: 30,
+        label: 'START (TANAH)', isStart: true, level: 0, status: 'correct'
+      };
+      letitedPlatforms = [currentBasePlat];
+
+      star.wx = 0;
+      star.wy = -48;
+      star.state = 'idle';
+      star.expression = 'happy';
+      star.rotation = 0;
+
+      cam.x = 0; cam.y = 0;
+      cam.targetX = 0; cam.targetY = 0;
+
+      initEnvironment();
+      spawnNextStairOptions();
+      updateHUD();
+
+      clearInterval(timerInterval);
+      if (duration < 9000) {
+        timerInterval = setInterval(() => {
+          if (!gameRunning) return;
+          timeLeft--;
+          updateHUD();
+          if (timeLeft <= 0) endGame();
+        }, 1000);
+      } else {
+        document.getElementById('timer-val').textContent = '♾️';
+      }
+    };
+
+    function endGame() {
+      gameRunning = false;
+      clearInterval(timerInterval);
+      const altMeters = floorLevel * 100;
+      document.getElementById('modal-title').textContent = '🎉 WAKTU HABIS!';
+      document.getElementById('modal-desc').innerHTML =
+        `Hasil Akhir <b>${document.getElementById('team-display').textContent}</b>:<br>` +
+        `<span style="font-size:38px; font-weight:900; color:#f59e0b;">${score} POIN</span><br>` +
+        `Ketinggian Dicapai: <b>${altMeters} Meter (Tangga ${floorLevel})</b>`;
+      document.getElementById('modal').style.display = 'flex';
+    }
+
+    function updateHUD() {
+      document.getElementById('score-val').textContent = score;
+      const meters = floorLevel * 100;
+      document.getElementById('alt-val').textContent = `${meters}m`;
+
+      const badge = document.getElementById('zone-badge');
+      if (floorLevel < 4) {
+        badge.textContent = '🌱 Bumi & Rumput';
+        badge.style.background = 'linear-gradient(135deg, #22c55e, #15803d)';
+      } else if (floorLevel < 8) {
+        badge.textContent = '☁️ Langit Awan';
+        badge.style.background = 'linear-gradient(135deg, #38bdf8, #0284c7)';
+      } else if (floorLevel < 12) {
+        badge.textContent = '🌇 Atmosfer Senja';
+        badge.style.background = 'linear-gradient(135deg, #f59e0b, #b45309)';
+      } else {
+        badge.textContent = '🚀 Luar Angkasa!';
+        badge.style.background = 'linear-gradient(135deg, #8b5cf6, #4c1d95)';
+      }
+
+      if (timeLeft < 9000) {
+        const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+        const s = String(timeLeft % 60).padStart(2, '0');
+        document.getElementById('timer-val').textContent = `${m}:${s}`;
+      }
+    }
+
+    function spawnNextStairOptions() {
+      if (!activePool.length) return;
+      const q = pickQuestion(activePool);
+      if (!q) return;
+      currentQuestion = q;
+      noteQuestionShown(q);
+
+      document.getElementById('q-counter').textContent = `TANGGA ${floorLevel + 1}`;
+      document.getElementById('q-emoji').textContent = q.emoji;
+      document.getElementById('q-text').textContent = q.q;
+
+      const leftIsCorrect = Math.random() < 0.5;
+      const nextY = currentBasePlat.wy - STEP_Y;
+
+      leftOptionPlat = {
+        wx: currentBasePlat.wx - STEP_X,
+        wy: nextY,
+        w: 250, h: 32,
+        text: leftIsCorrect ? q.correct : q.wrong,
+        isCorrect: leftIsCorrect,
+        broken: false, fallY: 0, status: 'neutral', side: 'left',
+        level: floorLevel + 1
+      };
+
+      rightOptionPlat = {
+        wx: currentBasePlat.wx + STEP_X,
+        wy: nextY,
+        w: 250, h: 32,
+        text: leftIsCorrect ? q.wrong : q.correct,
+        isCorrect: !leftIsCorrect,
+        broken: false, fallY: 0, status: 'neutral', side: 'right',
+        level: floorLevel + 1
+      };
+
+      // Ensure plenty of clouds exist above as we climb
+      const highestCloudY = bgClouds.reduce((min, c) => Math.min(min, c.worldY), 0);
+      if (nextY - 800 < highestCloudY) {
+        for (let i = 0; i < 6; i++) {
+          bgClouds.push({
+            offsetX: (Math.random() - 0.5) * W * 1.8,
+            worldY: highestCloudY - (i + 1) * 190,
+            scale: 0.6 + Math.random() * 0.7,
+            speed: (Math.random() * 0.4 + 0.15) * (Math.random() < 0.5 ? 1 : -1),
+            worldZ: -(760 + Math.random() * 1900)
+          });
+        }
+      }
+    }
+
+    // --- 5. JUMPING UP THE STAIRS ---
+    function triggerJump(side) {
+      if (!gameRunning || star.state !== 'idle') return;
+      const targetPlat = side === 'left' ? leftOptionPlat : rightOptionPlat;
+      if (!targetPlat) return;
+
+      playSound('jump');
+      star.state = 'jumping';
+      star.expression = 'jump';
+      star.chosenPlat = targetPlat;
+      star.startX = star.wx;
+      star.startY = star.wy;
+      star.targetX = targetPlat.wx;
+      star.targetY = targetPlat.wy - 48;
+      star.progress = 0;
+      star.scaleX = 0.78;
+      star.scaleY = 1.28;
+    }
+
+    function onLandOnPlatform(plat) {
+      if (plat.isCorrect) {
+        // CORRECT -> CLIMB UP TO THIS PLATFORM PERMANENTLY!
+        playSound('correct');
+        plat.status = 'correct';
+        star.state = 'celebrating';
+        star.expression = 'win';
+        star.scaleX = 1.32;
+        star.scaleY = 0.72;
+
+        floorLevel++;
+        streak++;
+        const earned = 100 + Math.min(streak - 1, 5) * 20;
+        score += earned;
+        updateHUD();
+
+        // Save landed platform into history & pan camera UP to make it the new base!
+        currentBasePlat = plat;
+        letitedPlatforms.push(plat);
+        if (letitedPlatforms.length > 8) letitedPlatforms.shift();
+
+        // Smoothly pan camera to the newly climbed platform
+        cam.targetX = plat.wx;
+        cam.targetY = plat.wy;
+
+        spawnConfetti(plat.wx, plat.wy - 30, '#4ade80');
+        floatingTexts.push({
+          wx: plat.wx, wy: plat.wy - 85,
+          text: `+${earned} NAIK! ⬆️`, color: '#4ade80', alpha: 1
+        });
+
+        setTimeout(() => {
+          if (!gameRunning) return;
+          star.state = 'idle';
+          star.expression = 'happy';
+          spawnNextStairOptions();
+        }, 550);
+
+      } else {
+        // WRONG -> AWAN PECAH, PEMAIN JATUH 1 TANGGA (100 m) KE BAWAH.
+        playSound('wrong');
+        plat.status = 'wrong';
+        plat.broken = true;
+        star.state = 'falling';
+        star.expression = 'dizzy';
+        star.vy = -4; // Slight pop before dropping
+
+        const scoreBefore = score;
+        if (score > MIN_SCORE) {
+          score = Math.max(MIN_SCORE, Math.floor(score * WRONG_SCORE_FACTOR));
+        }
+        const scorePenalty = scoreBefore - score;
+        streak = 0;
+        updateHUD();
+
+        spawnConfetti(plat.wx, plat.wy, '#ef4444');
+        floatingTexts.push({
+          wx: plat.wx, wy: plat.wy - 85,
+          text: `AWAN HANCUR! 💥`, color: '#f87171', alpha: 1
+        });
+        if (scorePenalty > 0) {
+          floatingTexts.push({
+            wx: plat.wx, wy: plat.wy - 120,
+            text: `-${scorePenalty} POIN`, color: '#f87171', alpha: 1
+          });
+        }
+
+        // Setelah awan pecah, pemain jatuh 1 tangga (100 m) ke platform aman
+        // sebelumnya. Di tanah (floorLevel 0) tidak ada platform di bawah, jadi
+        // pemain tetap di START dan tidak ada ketinggian yang hilang.
+        setTimeout(() => {
+          if (!gameRunning) return;
+          if (floorLevel > 0 && letitedPlatforms.length >= 2) {
+            letitedPlatforms.pop();
+            currentBasePlat = letitedPlatforms[letitedPlatforms.length - 1];
+            floorLevel--;
+            cam.targetX = currentBasePlat.wx;
+            cam.targetY = currentBasePlat.wy;
+            updateHUD();
+            floatingTexts.push({
+              wx: currentBasePlat.wx, wy: currentBasePlat.wy - 95,
+              text: 'TURUN 100 m ⬇️', color: '#fbbf24', alpha: 1
+            });
+          }
+          star.wx = currentBasePlat.wx;
+          star.wy = currentBasePlat.wy - 48;
+          star.rotation = 0;
+          star.scaleX = 1.25;
+          star.scaleY = 0.75;
+          star.state = 'idle';
+          star.expression = 'happy';
+          spawnNextStairOptions();
+        }, 900);
+      }
+    }
+
+    // Controls
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') triggerJump('left');
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') triggerJump('right');
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!gameRunning || star.state !== 'idle') return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      if (mx < W / 2) triggerJump('left');
+      else triggerJump('right');
+    });
+
+    // --- 6. RENDERER 3D (software, Canvas 2D) ---
+    // World gameplay (wx, wy; wy negatif = naik) dipetakan ke 3D: x = wx, y = -wy.
+    // Kamera di +z menghadap -z: proyeksi perspektif pinhole + painter's algorithm.
+    // Tidak butuh WebGL / GPU / library eksternal.
+    const DEG = Math.PI / 180;
+    const CAM_FOV_DEG = 55;
+    const CAM_NEAR = 20;
+    const ZONE_STEPS = [900, 1800, 2700];
+    const EYE_ABOVE = 160;
+    const LIGHT_DIR = (() => {
+      const raw = { x: -0.35, y: 0.8, z: 0.45 };
+      const n = Math.hypot(raw.x, raw.y, raw.z) || 1;
+      return { x: raw.x / n, y: raw.y / n, z: raw.z / n };
+    })();
+
+    const camera3D = {
+      eye: { x: 0, y: 0, z: 0 }, target: { x: 0, y: 0, z: 0 },
+      fwd: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 },
+      focal: 800, near: CAM_NEAR, fov: CAM_FOV_DEG, dist: 520, yaw: 0, pitch: 0, scale: 1,
+    };
+
+    function vSub(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
+    function vDot(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+    function vCross(a, b) {
+      return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
+    }
+    function vLen(a) { return Math.hypot(a.x, a.y, a.z); }
+    function vNorm(a) { const l = vLen(a) || 1; return { x: a.x / l, y: a.y / l, z: a.z / l }; }
+    // Kecerahan muka dari arah cahaya (untuk sisi miring); top/bottom memakai
+    // nilai tetap supaya kontras toon tetap stabil.
+    function faceBrightness(pts, fallback) {
+      if (!pts || pts.length < 3) return fallback;
+      const n = vNorm(vCross(vSub(pts[1], pts[0]), vSub(pts[2], pts[0])));
+      return 0.58 + 0.42 * Math.abs(vDot(n, LIGHT_DIR));
+    }
+    function gameTo3D(wx, wy, wz = 0) { return { x: wx, y: -wy, z: wz || 0 }; }
+
+    function parseHex(hex) {
+      const s = String(hex).replace('#', '');
+      const full = s.length === 3 ? s.split('').map((c) => c + c).join('') : s;
+      const n = parseInt(full, 16) || 0;
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function rgba(hex, a) {
+      const c = parseHex(hex);
+      return `rgba(${c.r},${c.g},${c.b},${a})`;
+    }
+    function shadeHex(hex, k) {
+      const f = Math.max(0, Math.min(1.4, k));
+      const c = parseHex(hex);
+      return `rgb(${Math.min(255, Math.round(c.r * f))},${Math.min(255, Math.round(c.g * f))},${Math.min(255, Math.round(c.b * f))})`;
+    }
+    function mixHex(a, b, t) {
+      const f = Math.max(0, Math.min(1, t));
+      const c1 = parseHex(a), c2 = parseHex(b);
+      return `rgb(${Math.round(c1.r + (c2.r - c1.r) * f)},${Math.round(c1.g + (c2.g - c1.g) * f)},${Math.round(c1.b + (c2.b - c1.b) * f)})`;
+    }
+
+    // --- 6.1 Kamera rig: kamera mengikuti pijakan saat bintang naik ---
+    // zoom = 1 -> framing normal pemain; >1 mendekat (zoom in); <1 menjauh.
+    function updateCameraRig(t, zoom) {
+      const zoomRaw = Number(zoom);
+      const zoomK = isFinite(zoomRaw) ? Math.max(0.6, Math.min(2.4, zoomRaw)) : 1;
+      const focal = (H / 2) / Math.tan((CAM_FOV_DEG * DEG) / 2);
+      const platHalf = Math.min(250, STEP_X * 1.7) / 2;
+      // Layar pendek (mis. HP landscape) perlu skala kamera lebih kecil supaya
+      // papan jawaban tidak tertutup banner pertanyaan.
+      const sVert = ((H >= 520 ? 0.33 : 0.30) * H) / (STEP_Y * 0.86);
+      const sHoriz = (0.46 * W) / (STEP_X + platHalf);
+      const s = Math.max(0.5, Math.min(1.75, Math.min(sVert, sHoriz)));
+      const dist = Math.max(340, focal / s) / zoomK;
+      const AU = STEP_Y * 0.86;
+      const aim = { x: cam.x, y: -cam.y + AU, z: 0 };
+      const orbit = Math.sin((t || 0) * 0.00018) * 3 * DEG;
+      camera3D.yaw = orbit;
+      const eye = {
+        x: aim.x + Math.sin(orbit) * dist,
+        y: aim.y + EYE_ABOVE,
+        z: aim.z + Math.cos(orbit) * dist,
+      };
+      const fwd = vNorm(vSub(aim, eye));
+      camera3D.fov = CAM_FOV_DEG;
+      camera3D.focal = focal;
+      camera3D.near = CAM_NEAR;
+      camera3D.dist = dist;
+      camera3D.target = aim;
+      camera3D.eye = eye;
+      camera3D.fwd = fwd;
+      camera3D.right = vNorm(vCross(fwd, { x: 0, y: 1, z: 0 }));
+      camera3D.up = vCross(camera3D.right, fwd);
+      camera3D.pitch = Math.asin(Math.max(-1, Math.min(1, -fwd.y)));
+      camera3D.scale = focal / dist;
+      camera3D.zoom = zoomK;
+    }
+
+    // --- 6.2 Proyeksi & clipping ---
+    function projectPoint(p) {
+      const c = camera3D;
+      const dx = p.x - c.eye.x, dy = p.y - c.eye.y, dz = p.z - c.eye.z;
+      const zv = dx * c.fwd.x + dy * c.fwd.y + dz * c.fwd.z;
+      if (zv < c.near) return null;
+      const xv = dx * c.right.x + dy * c.right.y + dz * c.right.z;
+      const yv = dx * c.up.x + dy * c.up.y + dz * c.up.z;
+      const sc = c.focal / zv;
+      return { x: W / 2 + xv * sc, y: H / 2 - yv * sc, depth: zv, scale: sc };
+    }
+    function projectGamePoint(wx, wy, wz = 0) {
+      return projectPoint(gameTo3D(wx, wy, wz));
+    }
+    function viewDepth(p) {
+      const c = camera3D;
+      return (p.x - c.eye.x) * c.fwd.x + (p.y - c.eye.y) * c.fwd.y + (p.z - c.eye.z) * c.fwd.z;
+    }
+    function clipPolygonNear(pts) {
+      const c = camera3D;
+      const near = c.near;
+      const viewed = pts.map((p) => ({ p, z: viewDepth(p) }));
+      const out = [];
+      for (let i = 0; i < viewed.length; i++) {
+        const a = viewed[i], b = viewed[(i + 1) % viewed.length];
+        const aIn = a.z >= near, bIn = b.z >= near;
+        if (aIn) out.push(a.p);
+        if (aIn !== bIn) {
+          const t = (near - a.z) / (b.z - a.z || 1e-6);
+          out.push({
+            x: a.p.x + (b.p.x - a.p.x) * t,
+            y: a.p.y + (b.p.y - a.p.y) * t,
+            z: a.p.z + (b.p.z - a.p.z) * t,
+          });
+        }
+      }
+      return out;
+    }
+    function projectPoly3(pts) {
+      const clipped = clipPolygonNear(pts);
+      if (clipped.length < 3) return null;
+      const out = [];
+      for (const p of clipped) {
+        const q = projectPoint(p);
+        if (!q) return null;
+        out.push(q);
+      }
+      return out;
+    }
+    function fillPolyScreen(scr, fill, stroke, lineWidth) {
+      ctx.beginPath();
+      for (let i = 0; i < scr.length; i++) {
+        if (i === 0) ctx.moveTo(scr[i].x, scr[i].y);
+        else ctx.lineTo(scr[i].x, scr[i].y);
+      }
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 2.5; ctx.lineJoin = 'round'; ctx.stroke(); }
+    }
+    function drawPoly3(pts, fill, opts) {
+      const scr = projectPoly3(pts);
+      if (!scr) return false;
+      const o = opts || {};
+      fillPolyScreen(scr, fill, o.stroke || null, o.lineWidth);
+      return true;
+    }
+    function sortByDepth(items, getDepth) {
+      return items.slice().sort((a, b) => getDepth(b) - getDepth(a));
+    }
+
+    // --- 6.3 Sprite cache (awan, glow) ---
+    const spriteCache = new Map();
+    function makeCloudSprite(tint) {
+      const key = 'cloud:' + tint;
+      if (spriteCache.has(key)) return spriteCache.get(key);
+      const cv = document.createElement('canvas');
+      cv.width = 192;
+      cv.height = 128;
+      const g2 = cv.getContext('2d');
+      const blobs = [
+        [0.30, 0.62, 0.30], [0.50, 0.48, 0.34], [0.70, 0.60, 0.29],
+        [0.44, 0.72, 0.28], [0.24, 0.76, 0.22], [0.60, 0.76, 0.24],
+      ];
+      for (const [bx, by, br] of blobs) {
+        const grad = g2.createRadialGradient(bx * 192, by * 128, 2, bx * 192, by * 128, br * 192);
+        grad.addColorStop(0, rgba(tint, 1));
+        grad.addColorStop(0.55, rgba(tint, 0.94));
+        grad.addColorStop(1, rgba(tint, 0));
+        g2.fillStyle = grad;
+        g2.fillRect(0, 0, 192, 128);
+      }
+      spriteCache.set(key, cv);
+      return cv;
+    }
+    function makeGlowSprite(color) {
+      const key = 'glow:' + color;
+      if (spriteCache.has(key)) return spriteCache.get(key);
+      const cv = document.createElement('canvas');
+      cv.width = 128;
+      cv.height = 128;
+      const g2 = cv.getContext('2d');
+      const grad = g2.createRadialGradient(64, 64, 2, 64, 64, 64);
+      grad.addColorStop(0, rgba(color, 0.95));
+      grad.addColorStop(0.28, rgba(color, 0.55));
+      grad.addColorStop(1, rgba(color, 0));
+      g2.fillStyle = grad;
+      g2.fillRect(0, 0, 128, 128);
+      spriteCache.set(key, cv);
+      return cv;
+    }
+    function drawSpriteWorld(sprite, p3, worldSize, alpha) {
+      const pc = projectPoint(p3);
+      if (!pc) return null;
+      const w = worldSize * pc.scale;
+      if (w < 3 || !isFinite(w)) return null;
+      const h = w * (sprite.height / sprite.width);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.drawImage(sprite, pc.x - w / 2, pc.y - h / 2, w, h);
+      ctx.globalAlpha = 1;
+      return pc;
+    }
+
+    // --- 6.4 Zona langit (ambang sama dengan versi 2D) ---
+    function lerpColor(hex1, hex2, factor) {
+      const f = Math.max(0, Math.min(1, factor));
+      const c1 = parseInt(hex1.slice(1), 16);
+      const c2 = parseInt(hex2.slice(1), 16);
+      const r = Math.round(((c1 >> 16) & 255) * (1 - f) + ((c2 >> 16) & 255) * f);
+      const g = Math.round(((c1 >> 8) & 255) * (1 - f) + ((c2 >> 8) & 255) * f);
+      const b = Math.round((c1 & 255) * (1 - f) + (c2 & 255) * f);
+      return `rgb(${r},${g},${b})`;
+    }
+    function zonePalette(altitudePx) {
+      const alt = Math.max(0, altitudePx || 0);
+      let top, bottom;
+      if (alt < ZONE_STEPS[0]) {
+        const f = alt / ZONE_STEPS[0];
+        top = lerpColor('#2563eb', '#1d4ed8', f);
+        bottom = lerpColor('#93c5fd', '#38bdf8', f);
+      } else if (alt < ZONE_STEPS[1]) {
+        const f = (alt - ZONE_STEPS[0]) / (ZONE_STEPS[1] - ZONE_STEPS[0]);
+        top = lerpColor('#1d4ed8', '#311042', f);
+        bottom = lerpColor('#38bdf8', '#f97316', f);
+      } else if (alt < ZONE_STEPS[2]) {
+        const f = (alt - ZONE_STEPS[1]) / (ZONE_STEPS[2] - ZONE_STEPS[1]);
+        top = lerpColor('#311042', '#030712', f);
+        bottom = lerpColor('#f97316', '#1e1b4b', f);
+      } else {
+        top = '#02040a';
+        bottom = '#0f172a';
+      }
+      const starAlpha = Math.min(1, Math.max(0, (alt - 1100) / 1000));
+      const planetAlpha = Math.min(1, Math.max(0, (alt - 2000) / 900));
+      const sunset = Math.max(0, Math.min(1, (alt - 900) / 700)) * Math.max(0, Math.min(1, (2500 - alt) / 1100));
+      const cosmic = alt >= ZONE_STEPS[2];
+      const cloudTint = alt > 2200 ? '#a78bfa' : alt > 1100 ? '#fdba74' : '#ffffff';
+      const name = alt < ZONE_STEPS[0] ? 'Bumi & Rumput'
+        : alt < ZONE_STEPS[1] ? 'Langit Awan'
+          : alt < ZONE_STEPS[2] ? 'Atmosfer Senja' : 'Luar Angkasa';
+      return { top, bottom, fog: bottom, starAlpha, planetAlpha, sunset, cosmic, cloudTint, name };
+    }
+
+    // --- 6.5 Langit, bintang, bulan, planet, awan latar ---
+    function drawSkyAndEnvironment(t) {
+      const pal = zonePalette(-cam.y);
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, pal.top);
+      skyGrad.addColorStop(1, pal.bottom);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Bintang latar (twinkle), ikut sedikit rotasi kamera
+      if (pal.starAlpha > 0.01) {
+        const yawShift = -camera3D.yaw * W * 0.4;
+        for (const st of spaceStars) {
+          const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * st.blinkSpeed + st.phase));
+          const sx = ((st.rx * W + yawShift) % W + W) % W;
+          const sy = st.ry * H * 0.9 + H * 0.03;
+          ctx.fillStyle = `rgba(255,255,255,${(pal.starAlpha * tw).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, st.size * (0.8 + 0.5 * tw), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Matahari senja
+      if (pal.sunset > 0.02) {
+        const sun = projectPoint({ x: -2300, y: 1450, z: -3200 });
+        if (sun) {
+          drawSpriteWorld(makeGlowSprite('#f59e0b'), { x: -2300, y: 1450, z: -3200 }, 1500, pal.sunset * 0.7);
+          const r = 130 * sun.scale;
+          const grad = ctx.createRadialGradient(sun.x - r * 0.25, sun.y - r * 0.25, r * 0.1, sun.x, sun.y, r);
+          grad.addColorStop(0, '#fff7ed');
+          grad.addColorStop(0.55, '#fbbf24');
+          grad.addColorStop(1, '#f97316');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(sun.x, sun.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Bulan
+      if (pal.starAlpha > 0.05) {
+        const moonP = { x: 1700, y: 3400, z: -2800 };
+        const moon = projectPoint(moonP);
+        if (moon) {
+          drawSpriteWorld(makeGlowSprite('#fef08a'), moonP, 1300, pal.starAlpha * 0.55);
+          const r = 175 * moon.scale;
+          const mg = ctx.createRadialGradient(moon.x - r * 0.35, moon.y - r * 0.35, r * 0.1, moon.x, moon.y, r);
+          mg.addColorStop(0, '#fefce8');
+          mg.addColorStop(0.65, '#fde047');
+          mg.addColorStop(1, '#ca8a04');
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(moon.x, moon.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Planet bercincin
+      if (pal.planetAlpha > 0.05) {
+        const planetP = { x: -2300, y: 3300, z: -3200 };
+        const planet = projectPoint(planetP);
+        if (planet) {
+          const r = 215 * planet.scale;
+          const pg = ctx.createRadialGradient(planet.x - r * 0.35, planet.y - r * 0.35, r * 0.1, planet.x, planet.y, r);
+          pg.addColorStop(0, '#e9d5ff');
+          pg.addColorStop(0.6, '#c084fc');
+          pg.addColorStop(1, '#6b21a8');
+          ctx.globalAlpha = pal.planetAlpha;
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.arc(planet.x, planet.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = Math.max(2, r * 0.12);
+          ctx.beginPath();
+          ctx.ellipse(planet.x, planet.y, r * 1.9, r * 0.42, -0.28, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Awan latar 3D (urut jauh -> dekat)
+      const tint = pal.cloudTint;
+      const sprite = makeCloudSprite(tint);
+      const items = [];
+      bgClouds.forEach((c, i) => {
+        c.offsetX += c.speed;
+        if (c.offsetX > W) c.offsetX = -W;
+        if (c.offsetX < -W) c.offsetX = W;
+        const z = typeof c.worldZ === 'number' ? c.worldZ : -(400 + ((i * 397) % 2200));
+        const p3 = { x: cam.x + c.offsetX * 1.45, y: -c.worldY, z };
+        const pc = projectPoint(p3);
+        if (!pc) return;
+        items.push({ c, p3, pc });
+      });
+      items.sort((a, b) => b.pc.depth - a.pc.depth);
+      for (const it of items) {
+        const depth = it.pc.depth;
+        const fog = Math.max(0.16, 1 - Math.max(0, depth - 500) / 2400);
+        const sizeWorld = 620 * it.c.scale;
+        drawSpriteWorld(sprite, it.p3, sizeWorld, 0.34 * fog);
+      }
+    }
+
+    // --- 6.6 Pulau bumi low-poly (pulau melayang di bawah pemain) ---
+    function drawGroundIsland() {
+      const eyeY = camera3D.eye.y;
+      if (eyeY > 3000) return;
+      const pal = zonePalette(-cam.y);
+      // Aerial perspective: makin tinggi kamera, pulau makin pudar ke warna langit.
+      const haze = Math.max(0, Math.min(0.8, (eyeY - 300) / 1900));
+      const R = Math.max(1200, camera3D.dist * 2.0);
+      const SEG = 20;
+      const ring = [];
+      for (let i = 0; i < SEG; i++) {
+        const a = (i / SEG) * Math.PI * 2;
+        ring.push({ x: Math.cos(a) * R, y: 0, z: Math.sin(a) * R });
+      }
+      const grass = mixHex('#22c55e', pal.fog, haze);
+      const grassLight = mixHex('#4ade80', pal.fog, haze);
+      const dirt = mixHex('#7c4a12', pal.fog, haze * 0.9);
+      const dirtLight = mixHex('#8b5a1b', pal.fog, haze * 0.9);
+
+      // 1. Skirt tanah: tepi pulau melayang yang terlihat saat bintang naik.
+      for (let i = 0; i < SEG; i++) {
+        const a = ring[i], b = ring[(i + 1) % SEG];
+        drawPoly3([
+          { x: a.x, y: 0, z: a.z }, { x: b.x, y: 0, z: b.z },
+          { x: b.x, y: -230, z: b.z }, { x: a.x, y: -230, z: a.z },
+        ], i % 2 ? dirt : dirtLight, { stroke: 'rgba(15,23,42,0.22)', lineWidth: 1.5 });
+      }
+      // 2. Permukaan rumput (fan segitiga; poligon kecil jadi aman saat clipping).
+      const center = { x: 0, y: 0, z: 0 };
+      for (let i = 0; i < SEG; i++) {
+        const a = ring[i], b = ring[(i + 1) % SEG];
+        drawPoly3([center, a, b], grass, null);
+      }
+      // 3. Rim rumput lebih terang di tepi pulau.
+      for (let i = 0; i < SEG; i++) {
+        const a = ring[i], b = ring[(i + 1) % SEG];
+        drawPoly3([
+          a, b, { x: b.x * 0.84, y: 1, z: b.z * 0.84 }, { x: a.x * 0.84, y: 1, z: a.z * 0.84 },
+        ], grassLight, null);
+      }
+      // 4. Bukit low-poly (kecil, di atas pulau).
+      const hillFade = Math.min(0.65, haze + 0.1);
+      const hills = [[-680, -520, 360, 230], [640, -460, 300, 190], [-90, -820, 440, 260]];
+      for (const [hx, hz, hr, hh] of hills) {
+        const apex = { x: hx, y: hh, z: hz };
+        for (let i = 0; i < 10; i++) {
+          const a1 = (i / 10) * Math.PI * 2, a2 = ((i + 1) / 10) * Math.PI * 2;
+          const p1 = { x: hx + Math.cos(a1) * hr, y: 0, z: hz + Math.sin(a1) * hr };
+          const p2 = { x: hx + Math.cos(a2) * hr, y: 0, z: hz + Math.sin(a2) * hr };
+          drawPoly3([p1, p2, apex], mixHex(i % 2 ? '#15803d' : '#16a34a', pal.fog, hillFade), null);
+        }
+        const cap = [];
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          cap.push({ x: hx + Math.cos(a) * hr * 0.34, y: hh * 0.42, z: hz + Math.sin(a) * hr * 0.34 });
+        }
+        drawPoly3(cap, mixHex('#4ade80', pal.fog, hillFade), null);
+      }
+      // 5. Pohon low-poly (kerucut 3 lapis).
+      const tileFade = Math.min(0.7, haze + 0.1);
+      const trees = [[-330, -380], [270, -500], [460, -300], [-520, -220], [120, -640]];
+      for (const [tx, tz] of trees) {
+        drawPoly3([
+          { x: tx - 16, y: 0, z: tz }, { x: tx + 16, y: 0, z: tz },
+          { x: tx + 16, y: 90, z: tz }, { x: tx - 16, y: 90, z: tz },
+        ], mixHex('#7c4a12', pal.fog, tileFade), null);
+        for (let layer = 0; layer < 3; layer++) {
+          const baseY = 60 + layer * 58;
+          const r = 105 - layer * 24;
+          const apex = { x: tx, y: baseY + 92, z: tz };
+          for (let i = 0; i < 6; i++) {
+            const a1 = (i / 6) * Math.PI * 2, a2 = ((i + 1) / 6) * Math.PI * 2;
+            const p1 = { x: tx + Math.cos(a1) * r, y: baseY, z: tz + Math.sin(a1) * r };
+            const p2 = { x: tx + Math.cos(a2) * r, y: baseY, z: tz + Math.sin(a2) * r };
+            drawPoly3([p1, p2, apex], mixHex(i % 2 ? '#15803d' : '#22c55e', pal.fog, tileFade), null);
+          }
+        }
+      }
+    }
+
+    // --- 6.7 Slab awan platform + papan jawaban ---
+    function platformRenderWidth(p) {
+      return Math.min(p.w || 250, STEP_X * 1.7);
+    }
+    function platformTopY(p) {
+      return -p.wy + 10 - (p.fallY || 0);
+    }
+    function buildPlatformMesh(p, rw) {
+      const halfW = rw / 2;
+      const halfD = 85;
+      const thick = p.isStart ? 26 : 20;
+      const topY = platformTopY(p);
+      const chamfer = Math.min(halfW, halfD) * 0.4;
+      const local = [
+        { x: -halfW + chamfer, z: halfD }, { x: halfW - chamfer, z: halfD },
+        { x: halfW, z: halfD - chamfer }, { x: halfW, z: -halfD + chamfer },
+        { x: halfW - chamfer, z: -halfD }, { x: -halfW + chamfer, z: -halfD },
+        { x: -halfW, z: -halfD + chamfer }, { x: -halfW, z: halfD - chamfer },
+      ];
+      const top = local.map((q) => ({ x: p.wx + q.x, y: topY, z: q.z }));
+      const bot = local.map((q) => ({ x: p.wx + q.x, y: topY - thick, z: q.z }));
+      const faces = [{ kind: 'top', pts: top }, { kind: 'bottom', pts: bot.slice().reverse() }];
+      for (let i = 0; i < 8; i++) {
+        const j = (i + 1) % 8;
+        faces.push({ kind: 'side', pts: [top[i], top[j], bot[j], bot[i]] });
+      }
+      return { rw, wy: p.wy + (p.fallY || 0), faces, topY, halfW, halfD };
+    }
+    function platformMesh(p) {
+      const rw = platformRenderWidth(p);
+      const wy = p.wy + (p.fallY || 0);
+      if (!p._mesh3d || Math.abs(p._mesh3d.rw - rw) > 0.5 || Math.abs(p._mesh3d.wy - wy) > 0.5) {
+        p._mesh3d = buildPlatformMesh(p, rw);
+      }
+      return p._mesh3d;
+    }
+    function platformPalette(p) {
+      if (p.isStart) return { top: '#fde047', side: '#eab308', rim: '#ca8a04' };
+      if (p.status === 'correct') return { top: '#4ade80', side: '#22c55e', rim: '#15803d' };
+      if (p.status === 'wrong') return { top: '#f87171', side: '#ef4444', rim: '#b91c1c' };
+      if ((p.level || 0) >= 12) return { top: '#c084fc', side: '#a855f7', rim: '#6b21a8' };
+      return { top: '#f8fafc', side: '#dbe4ee', rim: '#94a3b8' };
+    }
+    function drawPlatformPuffs(p, rw, mesh, isOption) {
+      const pal = zonePalette(-cam.y);
+      const tint = (p.status === 'wrong') ? '#fecaca'
+        : (p.status === 'correct') ? '#bbf7d0'
+          : ((p.level || 0) >= 12) ? '#e9d5ff'
+            : pal.cloudTint;
+      const sprite = makeCloudSprite(tint);
+      const halfW = mesh.halfW, halfD = mesh.halfD;
+      const size = Math.min(130, Math.max(70, rw * 0.42));
+      const spots = [
+        [-halfW * 0.72, -halfD * 0.55, 10], [halfW * 0.72, -halfD * 0.55, 10],
+        [0, -halfD * 0.95, 14], [-halfW * 1.0, 0, 0], [halfW * 1.0, 0, 0],
+      ];
+      for (const [ox, oz, dy] of spots) {
+        drawSpriteWorld(sprite, { x: p.wx + ox, y: mesh.topY + dy - 4, z: oz }, size, 0.82);
+      }
+    }
+    function drawPlatformLabel(p, mesh) {
+      const pos = { x: p.wx, y: mesh.topY + 2, z: (mesh.halfD || 60) * 0.5 };
+      const pc = projectPoint(pos);
+      if (!pc) return;
+      const fs = Math.max(9, Math.min(20, 15 * pc.scale));
+      const text = p.isStart ? 'START (0m)' : 'TANGGA ' + (p.level || 0);
+      ctx.save();
+      ctx.font = `900 ${fs}px "Segoe UI", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = Math.max(2, fs * 0.22);
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.strokeText(text, pc.x, pc.y);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(text, pc.x, pc.y);
+      ctx.restore();
+    }
+    function drawAnswerSign(p) {
+      const topY = platformTopY(p);
+      const pos = { x: p.wx, y: topY + 62, z: 0 };
+      const pc = projectPoint(pos);
+      if (!pc) return;
+      const wWorld = platformRenderWidth(p);
+      const w = Math.max(120, Math.min(W * 0.56, wWorld * pc.scale * 1.02 + 30));
+      const h = Math.max(30, Math.min(80, w * 0.235));
+      const x = pc.x - w / 2, y = pc.y - h / 2;
+      const border = p.status === 'correct' ? '#4ade80' : p.status === 'wrong' ? '#f87171' : '#fbbf24';
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.38)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = 'rgba(15,23,42,0.94)';
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, Math.min(18, h * 0.42));
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = border;
+      ctx.lineWidth = Math.max(2, h * 0.06);
+      ctx.stroke();
+      const label = String(p.text || '');
+      let fs = Math.min(h * 0.6, 30);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let guard = 0; guard < 14; guard++) {
+        ctx.font = `800 ${fs}px "Segoe UI", sans-serif`;
+        if (fs <= 10 || ctx.measureText(label).width <= w - 24) break;
+        fs -= 1.5;
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, pc.x, pc.y + 1);
+      ctx.restore();
+      // panah petunjuk di permukaan atas platform
+      const pTop = projectPoint({ x: p.wx, y: topY, z: 44 });
+      if (pTop) {
+        const afs = Math.max(9, Math.min(16, 12 * pTop.scale));
+        ctx.save();
+        ctx.font = `900 ${afs}px "Segoe UI", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(15,23,42,0.85)';
+        ctx.fillText(p.side === 'left' ? '⬅ LOMPAT KIRI' : 'LOMPAT KANAN ➡', pTop.x, pTop.y + 4);
+        ctx.restore();
+      }
+    }
+    function drawPlatform(p, isOption = false) {
+      if (!p) return;
+      const rel = -p.wy - (-cam.y);
+      if (Math.abs(rel) > 4200) return;
+      const center = projectGamePoint(p.wx, p.wy);
+      if (!center) return;
+      const mesh = platformMesh(p);
+      const pal = platformPalette(p);
+      ctx.save();
+      drawPlatformPuffs(p, mesh.rw, mesh, isOption);
+      const faces = mesh.faces.slice().sort((a, b) => (a.kind === 'top' ? 1 : 0) - (b.kind === 'top' ? 1 : 0));
+      for (const f of faces) {
+        const baseCol = f.kind === 'top' ? pal.top : f.kind === 'bottom' ? pal.rim : pal.side;
+        const k = f.kind === 'top' ? 1.0 : f.kind === 'bottom' ? 0.5 : faceBrightness(f.pts, 0.76);
+        drawPoly3(f.pts, shadeHex(baseCol, k), { stroke: '#0f172a', lineWidth: 2.4 });
+      }
+      if (isOption) drawAnswerSign(p);
+      else drawPlatformLabel(p, mesh);
+      ctx.restore();
+    }
+
+    // --- 6.8 Karakter Star-Pou 3D (prisma bintang) ---
+    function starMesh() {
+      const outer = 45, inner = 25, halfT = 13;
+      const cosR = Math.cos(star.rotation || 0), sinR = Math.sin(star.rotation || 0);
+      const yaw = star._yaw || 0;
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const sx = star.scaleX || 1, sy = star.scaleY || 1;
+      const cx = star.wx, cy = -star.wy - (star._bob || 0);
+      const ring = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outer : inner;
+        // Orientasi berdiri: satu ujung tajam ke atas, dua ujung tajam di bawah
+        // menjadi "kaki" bintang (bukan bertumpu pada satu ujung).
+        const a = (i * Math.PI) / 5 + Math.PI / 2;
+        let lx = Math.cos(a) * r * sx;
+        let ly = Math.sin(a) * r * sy;
+        const xr = lx * cosR - ly * sinR;
+        const yr = lx * sinR + ly * cosR;
+        ring.push({ x: cx + xr * cosY, y: cy + yr, z: -xr * sinY });
+      }
+      const front = ring.map((q) => ({ x: q.x, y: q.y, z: q.z + halfT }));
+      const back = ring.map((q) => ({ x: q.x, y: q.y, z: q.z - halfT }));
+      const faces = [{ kind: 'back', pts: back.slice().reverse() }];
+      for (let i = 0; i < 10; i++) {
+        const j = (i + 1) % 10;
+        faces.push({ kind: 'side', pts: [front[i], front[j], back[j], back[i]] });
+      }
+      faces.push({ kind: 'front', pts: front });
+      return { faces, front, back };
+    }
+    function drawStarFace() {
+      const expr = star.expression || 'happy';
+      if (expr === 'dizzy') {
+        ctx.font = '900 16px sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✖   ✖', 0, -2);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(-10, -6, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(10, -6, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-10, -6, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(10, -6, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-11.5, -8, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(8.5, -8, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(244,63,94,0.45)';
+      ctx.beginPath(); ctx.ellipse(-18, 4, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(18, 4, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      if (expr === 'jump') {
+        ctx.fillStyle = '#991b1b';
+        ctx.arc(0, 8, 5, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      } else if (expr === 'win') {
+        ctx.fillStyle = '#ef4444';
+        ctx.arc(0, 5, 9, 0, Math.PI);
+        ctx.fill(); ctx.stroke();
+      } else if (expr === 'dizzy') {
+        ctx.arc(0, 13, 6, Math.PI, 0);
+        ctx.stroke();
+      } else {
+        ctx.arc(0, 4, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+    }
+    function drawStarPou(t) {
+      const bob = star.state === 'idle' ? Math.sin(t * 0.008) * 2.2 : 0;
+      star._bob = bob;
+      const mesh = starMesh();
+      const center = projectGamePoint(star.wx, star.wy + bob);
+      if (!center) return;
+      // shadow lembut di pijakan
+      if (currentBasePlat && (star.state === 'idle' || star.state === 'celebrating')) {
+        const topY = platformTopY(currentBasePlat);
+        const sh = projectPoint({ x: star.wx, y: topY, z: 0 });
+        if (sh) {
+          const sw = 62 * sh.scale, shh = 18 * sh.scale;
+          ctx.save();
+          ctx.globalAlpha = 0.28;
+          const grad = ctx.createRadialGradient(sh.x, sh.y, 1, sh.x, sh.y, Math.max(4, sw));
+          grad.addColorStop(0, 'rgba(2,6,23,0.9)');
+          grad.addColorStop(1, 'rgba(2,6,23,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(sh.x, sh.y, Math.max(4, sw), Math.max(2, shh), 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      const frontScr = projectPoly3(mesh.front);
+      const faces = mesh.faces;
+      for (const f of faces) {
+        if (f.kind === 'back') {
+          drawPoly3(f.pts, shadeHex('#eab308', 0.62), { stroke: '#0f172a', lineWidth: 3 });
+        } else if (f.kind === 'side') {
+          drawPoly3(f.pts, shadeHex('#facc15', faceBrightness(f.pts, 0.72)), { stroke: '#0f172a', lineWidth: 2.6 });
+        }
+      }
+      if (frontScr) {
+        fillPolyScreen(frontScr, '#facc15', '#0f172a', 3.4);
+        // highlight lembut di muka depan
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(frontScr[0].x, frontScr[0].y);
+        for (let i = 1; i < frontScr.length; i++) ctx.lineTo(frontScr[i].x, frontScr[i].y);
+        ctx.closePath();
+        ctx.clip();
+        const pc = center;
+        const rg = ctx.createRadialGradient(pc.x - 24, pc.y - 30, 4, pc.x - 8, pc.y - 8, 70);
+        rg.addColorStop(0, 'rgba(254,249,195,0.95)');
+        rg.addColorStop(1, 'rgba(254,249,195,0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(pc.x - 90, pc.y - 90, 180, 180);
+        ctx.restore();
+      }
+      const facePc = projectPoint({ x: star.wx, y: -star.wy - bob, z: 14 });
+      if (!facePc) return;
+      ctx.save();
+      ctx.translate(facePc.x, facePc.y);
+      ctx.rotate(star.rotation || 0);
+      ctx.scale(facePc.scale, facePc.scale);
+      drawStarFace();
+      ctx.restore();
+    }
+
+    // --- 6.9 Panduan lompat 3D ---
+    function quadBezier3(a, b, c, u) {
+      const it = 1 - u;
+      return {
+        x: it * it * a.x + 2 * it * u * b.x + u * u * c.x,
+        y: it * it * a.y + 2 * it * u * b.y + u * u * c.y,
+        z: it * it * a.z + 2 * it * u * b.z + u * u * c.z,
+      };
+    }
+    function drawJumpGuides() {
+      if (!(currentBasePlat && leftOptionPlat && rightOptionPlat && star.state === 'idle')) return;
+      ctx.save();
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,255,255,0.36)';
+      for (const opt of [leftOptionPlat, rightOptionPlat]) {
+        const from = { x: currentBasePlat.wx, y: platformTopY(currentBasePlat) + 6, z: 0 };
+        const to = { x: opt.wx, y: platformTopY(opt) + 6, z: 0 };
+        const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 + 130, z: 70 };
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 16; i++) {
+          const q = projectPoint(quadBezier3(from, mid, to, i / 16));
+          if (!q) { started = false; continue; }
+          if (!started) { ctx.moveTo(q.x, q.y); started = true; } else ctx.lineTo(q.x, q.y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // --- 6.10 Partikel, teks melayang, awan depan & vignette ---
+    function spawnConfetti(wx, wy, baseColor) {
+      const colors = [baseColor, '#fbbf24', '#38bdf8', '#f472b6', '#ffffff'];
+      for (let i = 0; i < 30; i++) {
+        particles.push({
+          wx, wy,
+          wz: (Math.random() - 0.5) * 150,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -Math.random() * 10 - 2,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+    }
+    function drawParticles() {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.wx += pt.vx;
+        pt.wy += pt.vy;
+        pt.vy += 0.35;
+        pt.life -= 0.022;
+        if (pt.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        const pc = projectPoint({ x: pt.wx, y: -pt.wy, z: pt.wz || 0 });
+        if (!pc) continue;
+        const sz = Math.max(2, pt.size * pc.scale * 0.55);
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pc.x - sz / 2, pc.y - sz / 2, sz, sz);
+        ctx.globalAlpha = 1;
+      }
+    }
+    function drawFloatingTexts() {
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.wy -= 1.8;
+        ft.alpha -= 0.02;
+        if (ft.alpha <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        const pc = projectPoint({ x: ft.wx, y: -ft.wy, z: 0 });
+        if (!pc) continue;
+        const fs = Math.max(14, Math.min(42, 26 * pc.scale * 0.9));
+        ctx.save();
+        ctx.globalAlpha = ft.alpha;
+        ctx.font = `900 ${fs}px "Segoe UI", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = Math.max(3, fs * 0.16);
+        ctx.strokeStyle = '#0f172a';
+        ctx.strokeText(ft.text, pc.x, pc.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, pc.x, pc.y);
+        ctx.restore();
+      }
+    }
+    function drawForegroundClouds() {
+      const pal = zonePalette(-cam.y);
+      const sprite = makeCloudSprite(pal.cloudTint === '#ffffff' ? '#f8fafc' : pal.cloudTint);
+      for (const c of fgClouds) {
+        c.offsetX += c.speed;
+        const limit = W * 1.2;
+        if (c.offsetX > limit) c.offsetX = -limit;
+        if (c.offsetX < -limit) c.offsetX = limit;
+        const p3 = {
+          x: cam.x + c.offsetX,
+          y: camera3D.eye.y + c.offsetY,
+          z: camera3D.eye.z - c.zOff,
+        };
+        drawSpriteWorld(sprite, p3, 95 * c.scale, 0.15);
+      }
+    }
+    function drawVignette() {
+      const grad = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.34, W / 2, H * 0.55, Math.max(W, H) * 0.8);
+      grad.addColorStop(0, 'rgba(2,6,23,0)');
+      grad.addColorStop(1, 'rgba(2,6,23,0.4)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // --- 6.11 Loop utama ---
+    // Menggambar satu scene penuh ke viewport aktif (W x H) memakai state global.
+    // opts.zoom dipakai mode penonton (admin) untuk zoom per kamera pemain.
+    function drawWorldScene(t, opts) {
+      const o = opts || {};
+      updateCameraRig(t, o.zoom);
+
+      // 1. Langit, bintang, planet & awan latar
+      drawSkyAndEnvironment(t);
+
+      // 2. Pulau bumi (saat masih rendah)
+      drawGroundIsland();
+
+      // 3. Panduan lompat
+      drawJumpGuides();
+
+      // 4. Platform (urut jauh -> dekat)
+      const plats = [];
+      for (const p of letitedPlatforms) plats.push(p);
+      if (leftOptionPlat) plats.push(leftOptionPlat);
+      if (rightOptionPlat) plats.push(rightOptionPlat);
+      const depthOf = (p) => {
+        const q = projectGamePoint(p.wx, p.wy);
+        return q ? q.depth : -1;
+      };
+      for (const p of sortByDepth(plats, depthOf)) {
+        drawPlatform(p, p === leftOptionPlat || p === rightOptionPlat);
+      }
+
+      // 5. Karakter
+      drawStarPou(t);
+
+      // 6. Konfeti
+      drawParticles();
+
+      // 7. Teks melayang
+      drawFloatingTexts();
+
+      // 8. Awan depan + vignette
+      drawForegroundClouds();
+      drawVignette();
+    }
+
+    function animate(t) {
+      requestAnimationFrame(animate);
+
+      // Mode penonton admin: renderer yang sama dipakai untuk banyak kamera tim.
+      if (window.__spectator && typeof window.__spectator.frame === 'function') {
+        window.__spectator.frame(t);
+        return;
+      }
+
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      // Smooth Camera Tracking (Follows current climbed stair)
+      cam.x += (cam.targetX - cam.x) * 0.08;
+      cam.y += (cam.targetY - cam.y) * 0.08;
+      updateCameraRig(t);
+
+      // Update Star-Pou Jump / Fall Physics
+      star.scaleX += (1 - star.scaleX) * 0.15;
+      star.scaleY += (1 - star.scaleY) * 0.15;
+      star._yaw = Math.sin(t * 0.0016) * 0.14;
+
+      if (star.state === 'jumping') {
+        star.progress += 0.055;
+        if (star.progress >= 1) {
+          star.progress = 1;
+          star.wx = star.targetX;
+          star.wy = star.targetY;
+          onLandOnPlatform(star.chosenPlat);
+        } else {
+          const p = star.progress;
+          star.wx = star.startX + (star.targetX - star.startX) * p;
+          const linearY = star.startY + (star.targetY - star.startY) * p;
+          const arcHeight = -140 * 4 * p * (1 - p);
+          star.wy = linearY + arcHeight;
+        }
+      } else if (star.state === 'celebrating') {
+        star.wy = star.targetY - Math.abs(Math.sin(t * 0.018)) * 16;
+      } else if (star.state === 'falling') {
+        star.vy += 0.75;
+        star.wy += star.vy;
+        star.rotation += 0.14;
+        if (star.chosenPlat) star.chosenPlat.fallY += Math.max(0, star.vy * 0.9);
+      }
+
+      // 1-8. Scene 3D: langit, pulau, panduan, platform, karakter, efek, vignette
+      drawWorldScene(t);
+    }
+
+    if (typeof updateCameraRig === 'function') updateCameraRig(0);
+    requestAnimationFrame(animate);
+  </script>
+
+<!-- @vs-only -->
+<script>
+// ================= VS CLIENT =================
+const VS = {
+  enabled: false, code: null, teamId: null, teamName: null, isHost: false,
+  ws: null, lb: [], room: null, lastResult: null, matchOver: false, round: 0,
+  getWsUrls(){
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const host = location.hostname;
+    const port = location.port;
+    const urls = [];
+    // same origin (Bun/Node server serves static + WS)
+    if(host && port) urls.push(proto + '//' + host + ':' + port + '/ws');
+    if(!host || host === 'localhost' || host === '127.0.0.1'){
+      // file:// atau static server terpisah -> VS server di 3001
+      urls.push('ws://localhost:3001/ws');
+    } else {
+      // static server di port lain, lalu path produksi nginx
+      if(port) urls.push(proto + '//' + host + ':3001/ws');
+      urls.push(proto + '//' + host + '/vs-ws');
+    }
+    return urls.filter((u,i)=>urls.indexOf(u)===i);
+  },
+  getWsUrl(){ return this.getWsUrls()[0]; }
+};
+
+function vsConnect(){
+  if(VS.ws && (VS.ws.readyState===0 || VS.ws.readyState===1)) return;
+  const urls = VS.getWsUrls();
+  let next = 0;
+  const tryNext = ()=>{
+    if(next >= urls.length){ console.warn('[VS] tidak ada endpoint WS yang bisa dihubungi'); return; }
+    const url = urls[next++];
+    const ws = new WebSocket(url);
+    VS.ws = ws;
+    let opened = false;
+    const failTimer = setTimeout(()=>{
+      if(opened) return;
+      try{ ws.close(); }catch(e){}
+      if(VS.ws===ws) VS.ws=null;
+      tryNext();
+    }, 2500);
+    ws.onopen = ()=>{
+      opened = true; clearTimeout(failTimer);
+      console.log('[VS] ws open', url);
+      // pulihkan identitas setelah koneksi putus / server restart
+      try{
+        if(VS.teamId && VS.code) ws.send(JSON.stringify({type:'rejoin', code:VS.code, teamId:VS.teamId}));
+        else if(VS.isHost && VS.code){
+          const pass = document.getElementById('vs-admin-pass');
+          ws.send(JSON.stringify({type:'rejoin_host', code:VS.code, adminPassword: pass?pass.value:''}));
+        }
+      }catch(e){}
+      // Admin spectator: daftar ulang sebagai observer setiap reconnect
+      try{ if (SPEC.active) specSendSpectate(); }catch(e){}
+    };
+    ws.onclose = ()=>{
+      clearTimeout(failTimer);
+      if(VS.ws===ws) VS.ws=null;
+      if(opened && (VS.code || VS.teamId || VS.enabled || SPEC.active)) setTimeout(vsConnect, 2000);
+    };
+    ws.onerror = ()=> {};
+    ws.onmessage = (ev)=>{
+    let msg; try{ msg=JSON.parse(ev.data);}catch{return;}
+    // Mode penonton: semua pesan diproses spectator, bukan sebagai pemain/host.
+    if (SPEC.active) { vsSpecOnMessage(msg); return; }
+    if(msg.type==='room_created'){
+      VS.code = msg.code; VS.isHost = true;
+      VS.room = msg.room || null; VS.matchOver = false; VS.lastResult = null;
+      vsHideResult();
+      document.getElementById('vs-code-display').textContent = VS.code;
+      document.getElementById('vs-share-link').textContent = location.origin + '/game.html?code=' + VS.code + '#join';
+      document.getElementById('vs-create-result').style.display='block';
+      document.getElementById('vs-create-err').style.display='none';
+      vsShowBar(msg.room);
+    } else if(msg.type==='joined'){
+      VS.code = msg.code; VS.teamId = msg.teamId; VS.isHost = false;
+      VS.room = msg.room || null; VS.matchOver = false; VS.lastResult = null;
+      vsHideResult();
+      vsShowGuestWaiting(msg.room, 'kamu di lobby ('+VS.code+') — menunggu host memulai…');
+    } else if(msg.type==='room_update'){
+      if(msg.room) VS.room = msg.room;
+      if(VS.isHost) renderLobbyHost(msg.room);
+      else if(VS.teamId) renderLobbyGuest(msg.room);
+      vsShowBar(msg.room);
+    } else if(msg.type==='rejoined'){
+      VS.code = (msg.room && msg.room.code) || VS.code;
+      if(msg.room) VS.room = msg.room;
+      vsShowBar(msg.room);
+      renderLobbyGuest(msg.room);
+      const st=document.getElementById('vs-join-status');
+      if(st) st.textContent='tersambung kembali ('+VS.code+') — menunggu host memulai…';
+      // Socket putus tepat saat ronde selesai: hasil resmi tetap ditampilkan.
+      if (VS.enabled && msg.lastResult && msg.room && msg.room.status !== 'playing') {
+        VS.matchOver = true;
+        vsShowResult(msg.lastResult);
+      }
+    } else if(msg.type==='rejoined_host'){
+      if(msg.room) VS.room = msg.room;
+      if(msg.round) VS.round = msg.round;
+      vsShowBar(msg.room);
+      renderLobbyHost(msg.room);
+      // Host yang menyambung ulang setelah pertandingan selesai tetap melihat
+      // layar hasil + pemenang sebelum memulai ronde berikutnya.
+      if (msg.lastResult && msg.room && msg.room.status !== 'playing') {
+        VS.matchOver = true;
+        vsShowResult(msg.lastResult);
+      }
+    } else if(msg.type==='game_start'){
+      vsHandleGameStart(msg);
+    } else if(msg.type==='leaderboard'){
+      VS.lb = msg.teams;
+      renderLeaderboard(msg.teams);
+    } else if(msg.type==='game_end'){
+      vsHandleGameEnd(msg);
+    } else if(msg.type==='room_deleted'){
+      vsHandleRoomDeleted(msg);
+    } else if(msg.type==='error'){
+      const isCreate = VS.isHost || !VS.teamId;
+      const el = isCreate ? document.getElementById('vs-create-err') : document.getElementById('vs-join-err');
+      if(el){ el.textContent = msg.message; el.style.display='block'; }
+      else alert(msg.message);
+      const _bj=document.querySelector('#vs-card-join .vs-btn-primary'); if(_bj){ _bj.textContent='Join Lobby'; _bj.disabled=false; _bj.style.display=''; }
+    }
+    };
+  };
+  tryNext();
+}
+
+function vsShowBar(room){
+  if (room) VS.room = room;
+  const bar = document.getElementById('vs-bar'); if(!bar) return;
+  bar.style.display='flex';
+  document.getElementById('vs-code-badge').textContent = 'KODE ' + (VS.code||(room&&room.code)||'—');
+  document.getElementById('vs-teams-count').textContent = ((room&&room.teams)||[]).length + ' tim';
+  const lb = document.getElementById('vs-leaderboard'); if(lb) lb.style.display='block';
+}
+
+function vsRemoveEarlyHide(){
+  const el=document.getElementById('early-join-hide-style');
+  if(el && el.parentNode) el.parentNode.removeChild(el);
+}
+
+// Tampilan tim yang sudah join: waiting room (tanpa input kode/nama).
+function vsShowGuestWaiting(room, statusText){
+  if (room) VS.room = room;
+  vsRemoveEarlyHide();
+  document.getElementById('modal').style.display='none';
+  document.getElementById('vs-modal').style.display='flex';
+  document.getElementById('vs-card-create').style.display='none';
+  document.getElementById('vs-card-join').style.display='block';
+  const jc=document.getElementById('vs-join-code'); if(jc) jc.style.display='none';
+  const jn=document.getElementById('vs-join-name'); if(jn) jn.style.display='none';
+  const jb=document.querySelector('#vs-card-join .vs-btn-primary'); if(jb) jb.style.display='none';
+  const jt=document.querySelector('#vs-card-join .vs-btn-ghost'); if(jt) jt.textContent='Keluar Lobby';
+  document.getElementById('vs-join-lobby').style.display='block';
+  document.getElementById('vs-join-status').textContent = statusText || ('kamu di lobby ('+VS.code+') — menunggu host memulai…');
+  document.getElementById('vs-join-err').style.display='none';
+  vsShowBar(room);
+  renderLobbyGuest(room || VS.room || {teams:[]});
+}
+
+function renderLobbyHost(room){
+  const el=document.getElementById('vs-lobby-host'); if(!el) return;
+  el.innerHTML = room.teams.map(t=>`<div class="vs-lobby-team"><span>${t.name}</span><span style="color:#16a34a">${t.score} pts</span></div>`).join('') || '<p style="color:#64748b">Belum ada tim join. Share kode!</p>';
+}
+function renderLobbyGuest(room){
+  const el=document.getElementById('vs-lobby-guest'); if(!el) return;
+  el.innerHTML = room.teams.map(t=>`<div class="vs-lobby-team"><span>${t.name}${t.id===VS.teamId?' (kamu)':''}</span><span>${t.floor} tangga</span></div>`).join('');
+}
+function renderLeaderboard(teams){
+  const el=document.getElementById('vs-lb-list'); if(!el) return;
+  el.innerHTML = teams.slice(0,10).map((t,i)=>{
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';
+    const isMe = t.id===VS.teamId;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:${isMe?'rgba(59,130,246,.18)':'rgba(255,255,255,.06)'};margin-bottom:4px;border:${isMe?'1px solid #3b82f6':'1px solid transparent'}"><span><b>${medal}</b> ${t.name}</span><span style="font-weight:900;color:#fbbf24">${t.floor*100} m <small style="color:#93c5fd">${t.score} pts</small></span></div>`;
+  }).join('');
+}
+
+function vsOpenCreate(){ 
+  const main=document.getElementById('modal'); if(main) main.style.display='none';
+  document.getElementById('vs-modal').style.display='flex'; 
+  document.getElementById('vs-card-create').style.display='block'; 
+  document.getElementById('vs-card-join').style.display='none'; 
+  const u=new URLSearchParams(location.search); if(u.get('code')) document.getElementById('vs-join-code').value=u.get('code').toUpperCase(); 
+  vsConnect(); 
+}
+function vsOpenJoin(){ 
+  const _early=document.getElementById('early-join-hide-style'); if(_early && _early.parentNode) _early.parentNode.removeChild(_early);
+  const main=document.getElementById('modal'); if(main) main.style.display='none';
+  document.getElementById('vs-modal').style.display='flex'; 
+  document.getElementById('vs-card-create').style.display='none'; 
+  document.getElementById('vs-card-join').style.display='block'; 
+  // reset waiting UI biar tiap buka fresh
+  const _jc=document.getElementById('vs-join-code'); if(_jc) _jc.style.display='';
+  const _jn=document.getElementById('vs-join-name'); if(_jn) _jn.style.display='';
+  const _jb=document.querySelector('#vs-card-join .vs-btn-primary'); if(_jb) _jb.style.display='';
+  const _jl=document.getElementById('vs-join-lobby'); if(_jl) _jl.style.display='none';
+  document.getElementById('vs-join-err').style.display='none';
+  const u=new URLSearchParams(location.search); if(u.get('code')) document.getElementById('vs-join-code').value=u.get('code').toUpperCase(); 
+  vsConnect(); 
+}
+function vsClose(){ 
+  // Kalau sudah join (teamId ada) jangan balik ke menu — tetap di waiting room
+  if(VS.teamId){
+    const l=document.getElementById('vs-join-lobby');
+    if(l && l.style.display!=='none'){ return; }
+    // kalau sudah join tapi lobby belum kebuka, jangan reveal menu
+    return;
+  }
+  const vs=document.getElementById('vs-modal'); if(vs) vs.style.display='none';
+  const main=document.getElementById('modal'); if(main && !VS.enabled) main.style.display='flex';
+}
+window.vsOpenCreate=vsOpenCreate; window.vsOpenJoin=vsOpenJoin; window.vsClose=vsClose;
+// patch: ensure both cards toggling right
+window.vsCopyLink = ()=>{
+  const link = document.getElementById('vs-share-link').textContent;
+  if(navigator.clipboard) navigator.clipboard.writeText(link);
+  alert('Link disalin: ' + link);
+};
+window.vsCreateRoom = ()=>{
+  vsConnect();
+  const errEl=document.getElementById('vs-create-err');
+  let tries=0;
+  const send = ()=>{
+    if(!VS.ws) vsConnect();
+    if(VS.ws && VS.ws.readyState===1){
+      VS.ws.send(JSON.stringify({type:'create_room', adminPassword: document.getElementById('vs-admin-pass').value, materi: document.getElementById('vs-materi').value, duration: document.getElementById('vs-duration').value}));
+      return;
+    }
+    if(++tries>60){
+      if(errEl){ errEl.textContent='Tidak bisa konek ke server WS — pastikan server sudah jalan.'; errEl.style.display='block'; }
+      return;
+    }
+    setTimeout(send,200);
+  };
+  setTimeout(send, 300);
+};
+window.vsJoinRoom = ()=>{
+  const code = document.getElementById('vs-join-code').value.trim().toUpperCase();
+  const name = document.getElementById('vs-join-name').value.trim();
+  const errEl=document.getElementById('vs-join-err');
+  const btn=document.querySelector('#vs-card-join .vs-btn-primary');
+  if(!code || !name){ errEl.textContent='Kode & nama tim wajib'; errEl.style.display='block'; return; }
+  if(code.length!==6){ errEl.textContent='Kode harus 6 huruf'; errEl.style.display='block'; return; }
+  VS.teamName = name;
+  if(btn){ btn.textContent='Masuk…'; btn.disabled=true; }
+  errEl.style.display='none';
+  errEl.textContent='';
+  vsConnect();
+  let tries=0;
+  const send=()=>{
+    if(!VS.ws) vsConnect();
+    if(VS.ws && VS.ws.readyState===1){
+      try{ VS.ws.send(JSON.stringify({type:'join_room', code, teamName: name})); }catch(e){ if(btn){btn.textContent='Join Lobby'; btn.disabled=false;} errEl.textContent='Gagal konek — coba lagi'; errEl.style.display='block';}
+      return;
+    }
+    if(++tries>60){
+      if(btn){ btn.textContent='Join Lobby'; btn.disabled=false; }
+      errEl.textContent='Tidak bisa konek ke server WS — pastikan server sudah jalan.';
+      errEl.style.display='block';
+      return;
+    }
+    setTimeout(send,200);
+  };
+  setTimeout(send,300);
+  // safety re-enable kalau 12 detik gak ada balasan
+  setTimeout(()=>{ if(btn && !VS.teamId){ btn.textContent='Join Lobby'; btn.disabled=false; }}, 12000);
+};
+window.vsStartGame = ()=>{
+  if(VS.ws) VS.ws.send(JSON.stringify({type:'start_game'}));
+};
+
+function vsHandleGameStart(msg){
+  vsHideResult();
+  VS.matchOver = false;
+  VS.lastResult = null;
+  VS.round = Number(msg && msg.round) || VS.round || 1;
+  VS.lb = [];
+  if (typeof renderLeaderboard === 'function') renderLeaderboard([]);
+  VS.enabled = true;
+  document.getElementById('vs-modal').style.display='none';
+  document.getElementById('modal').style.display='none';
+  // Tema tunggal: room lama yang masih mengirim "all" atau kode materi lama
+  // tetap diarahkan ke tema Living Room supaya pool soal tidak kosong.
+  const materi = QUESTION_BANK.some(q => q.topic === msg.materi) ? msg.materi : 'living_room';
+  // Set UI selects to match
+  const selM = document.getElementById('topic-select'); if(selM) selM.value = materi;
+  const selD = document.getElementById('duration-select'); if(selD) selD.value = String(msg.duration);
+  // Mulai game: reuse existing startGame; urutan soal diacak per tim.
+  // Keep team name
+  const inp = document.getElementById('team-input');
+  if(VS.teamName && inp) inp.value = VS.teamName;
+  else if(!VS.isHost && inp && !VS.teamName) VS.teamName = inp.value.trim() || 'TIM';
+  // VS uses same startGame but we acak opsi: hook via flag
+  window._vsMateri = materi;
+  startGame();
+  // Jam pertandingan mengikuti sisa waktu dari server (bukan waktu terima pesan),
+  // supaya HUD pemain = timer leaderboard = status spectator admin.
+  vsSyncMatchClock(msg);
+  // Kirim telemetri posisi/soal ke server supaya admin bisa menonton live.
+  vsStartTelemetry();
+}
+
+// ================= LAYAR HASIL & LIFECYCLE RONDE =================
+// Satu lobby dipakai berkali-kali: setelah `game_end`, room kembali ke lobby
+// (tim tetap terdaftar, skor direset saat ronde berikutnya dimulai). Layar hasil
+// menampilkan pemenang resmi dari server + klasemen akhir.
+function vsEscapeHtml(v){
+  return String(v==null?'':v).replace(/[&<>"']/g, function(c){
+    return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;';
+  });
+}
+function vsHideResult(){
+  const el=document.getElementById('vs-result');
+  if(el) el.style.display='none';
+}
+function vsReasonText(reason){
+  if(reason==='time') return 'Waktu habis';
+  if(reason==='host') return 'Diakhiri host';
+  return 'Pertandingan selesai';
+}
+function vsMedal(rank){
+  if(rank===1) return '🥇';
+  if(rank===2) return '🥈';
+  if(rank===3) return '🥉';
+  return String(rank||'-')+'.';
+}
+function vsShowResult(result, opts){
+  opts = opts || {};
+  const box=document.getElementById('vs-result'); if(!box) return;
+  const pending = !result || !!opts.pending;
+  const teams = (!pending && Array.isArray(result.teams)) ? result.teams : [];
+  const round = (!pending && result.round) || VS.round || 0;
+  const kicker=document.getElementById('vs-result-kicker');
+  const trophy=document.getElementById('vs-result-trophy');
+  const title=document.getElementById('vs-result-title');
+  const sub=document.getElementById('vs-result-sub');
+  const champ=document.getElementById('vs-result-champion');
+  const list=document.getElementById('vs-result-list');
+  const note=document.getElementById('vs-result-note');
+  VS.lastResult = pending ? null : result;
+  VS.matchOver = true;
+  if(pending){
+    const ownScore = (typeof score==='number') ? score : 0;
+    const ownFloor = (typeof floorLevel==='number') ? floorLevel : 0;
+    if(kicker) kicker.textContent = 'RONDE ' + (VS.round||1) + ' · WAKTU HABIS';
+    if(trophy) trophy.textContent='⏳';
+    if(title) title.textContent='WAKTU HABIS!';
+    if(sub) sub.textContent='Ketinggian '+(ownFloor*100)+' m · skor '+ownScore+' poin — menunggu hasil resmi dari server…';
+    if(champ) champ.textContent='';
+    if(list) list.innerHTML='';
+    if(note) note.textContent='Pemenang dihitung dari ketinggian akhir; bila ketinggian sama, skor terbanyak menang. Lobi tetap aktif setelah hasil keluar.';
+  } else {
+    const tied=!!result.tied;
+    const winners=Array.isArray(result.winners)?result.winners:[];
+    const winner=result.winner;
+    if(kicker) kicker.textContent='GAME OVER · RONDE '+(round||1);
+    if(tied && winners.length>1){
+      if(trophy) trophy.textContent='🤝';
+      if(title) title.textContent='SERI!';
+      if(sub) sub.textContent=vsReasonText(result.reason)+' · posisi teratas diisi '+winners.length+' tim';
+      if(champ) champ.textContent=winners.map(function(t){return t.name;}).join(' · ')+' berbagi posisi teratas';
+    } else if(winner){
+      if(trophy) trophy.textContent='🏆';
+      if(title) title.textContent=(winner.name||'TIM')+' MENANG!';
+      if(sub) sub.textContent=vsReasonText(result.reason)+' · Ronde '+(round||1);
+      if(champ) champ.textContent=(winner.floor*100)+' m · '+winner.score+' poin · streak x'+(winner.streak||0);
+    } else {
+      if(trophy) trophy.textContent='🏁';
+      if(title) title.textContent='SELESAI';
+      if(sub) sub.textContent=vsReasonText(result.reason);
+      if(champ) champ.textContent='';
+    }
+    if(list){
+      if(teams.length){
+        list.innerHTML=teams.slice(0,10).map(function(t,i){
+          const rank=Number(t.rank)||i+1;
+          const me=t.id===VS.teamId;
+          return '<div class="vs-result-row'+(me?' me':'')+'">'
+            +'<span class="rk">'+vsMedal(rank)+'</span>'
+            +'<span class="nm">'+vsEscapeHtml(t.name)+(me?' (kamu)':'')+'</span>'
+            +'<span class="sc">'+(Number(t.floor)||0)*100+' m · '+(Number(t.score)||0)+' pts</span>'
+            +'</div>';
+        }).join('');
+      } else {
+        list.innerHTML='';
+      }
+    }
+    if(note) note.textContent='Lobi '+(VS.code||'')+' tetap aktif — host bisa memulai ronde berikutnya kapan saja.';
+  }
+  box.style.display='flex';
+}
+function vsBackToLobby(){
+  vsHideResult();
+  if(!VS.teamId && !VS.isHost){ vsClose(); return; }
+  document.getElementById('modal').style.display='none';
+  const vsm=document.getElementById('vs-modal'); if(vsm) vsm.style.display='flex';
+  if(VS.isHost){
+    document.getElementById('vs-card-create').style.display='block';
+    document.getElementById('vs-card-join').style.display='none';
+    if(VS.code){
+      document.getElementById('vs-code-display').textContent=VS.code;
+      document.getElementById('vs-share-link').textContent=location.origin+'/game.html?code='+VS.code+'#join';
+      document.getElementById('vs-create-result').style.display='block';
+    }
+    renderLobbyHost(VS.room || {teams:[]});
+    const err=document.getElementById('vs-create-err'); if(err) err.style.display='none';
+    const hostStart=document.getElementById('vs-host-start');
+    if(hostStart) hostStart.textContent='▶️ MULAI RONDE '+(Math.max(1,(VS.round||1)+1));
+  } else {
+    vsShowGuestWaiting(VS.room, 'ronde selesai — menunggu host memulai ronde berikutnya…');
+  }
+}
+function vsHandleGameEnd(msg){
+  vsStopTelemetry();
+  vsStopMatchClock();
+  VS.matchOver = true;
+  gameRunning = false;
+  if (timerInterval) { try { clearInterval(timerInterval); } catch(e) {} timerInterval = null; }
+  // Klien lama / solo: perilaku lama tetap dipertahankan.
+  if (!VS.enabled) { endGame(); return; }
+  let result = null;
+  if (msg && (Array.isArray(msg.teams) || msg.winner || msg.winners || msg.tied)) {
+    result = {
+      reason: msg.reason || '',
+      endedAt: msg.endedAt || Date.now(),
+      round: msg.round || 0,
+      winner: msg.winner || null,
+      tied: !!msg.tied,
+      winners: Array.isArray(msg.winners) ? msg.winners : [],
+      teams: Array.isArray(msg.teams) ? msg.teams : [],
+    };
+  }
+  if (result && result.teams.length) {
+    VS.lb = result.teams;
+    renderLeaderboard(result.teams);
+  }
+  if (result) {
+    vsShowResult(result);
+  } else {
+    // Server lama mengirim game_end tanpa payload hasil: tetap tampilkan layar
+    // selesai (bukan "menunggu hasil resmi" selamanya), lalu host bisa MAIN LAGI.
+    vsShowResult({
+      reason: 'host', endedAt: Date.now(), round: VS.round || 0,
+      winner: null, tied: false, winners: [], teams: [],
+    });
+  }
+}
+function vsLocalTimeUp(){
+  if (!VS.enabled || SPEC.active) return false;
+  if (VS.matchOver) return true;
+  VS.matchOver = true;
+  gameRunning = false;
+  if (timerInterval) { try { clearInterval(timerInterval); } catch(e) {} timerInterval = null; }
+  vsStopTelemetry();
+  vsStopMatchClock();
+  // Skor akhir masih sempat diterima server selama grace sebelum pemenang diumumkan.
+  try {
+    if(VS.ws && VS.ws.readyState===1){
+      VS.ws.send(JSON.stringify({
+        type:'finish',
+        score:(typeof score==='number'?score:0),
+        floor:(typeof floorLevel==='number'?floorLevel:0),
+        streak:(typeof streak==='number'?streak:0),
+      }));
+    }
+  } catch(e) {}
+  vsShowResult(null, {pending:true});
+  return true;
+}
+function vsHandleRoomDeleted(msg){
+  const code = (msg && msg.code) || VS.code || '';
+  vsStopTelemetry();
+  vsStopMatchClock();
+  gameRunning = false;
+  if (timerInterval) { try { clearInterval(timerInterval); } catch(e) {} timerInterval = null; }
+  VS.enabled = false; VS.code = null; VS.teamId = null; VS.isHost = false;
+  VS.room = null; VS.matchOver = false; VS.lastResult = null; VS.round = 0;
+  vsHideResult();
+  document.getElementById('vs-modal').style.display='none';
+  document.getElementById('vs-bar').style.display='none';
+  document.getElementById('vs-leaderboard').style.display='none';
+  try { if(VS.ws) VS.ws.close(); } catch(e) {}
+  VS.ws = null;
+  vsRemoveEarlyHide();
+  const modal=document.getElementById('modal'); if(modal) modal.style.display='flex';
+  const title=document.getElementById('modal-title'); if(title) title.textContent='ROOM DIHAPUS';
+  const desc=document.getElementById('modal-desc');
+  if(desc) desc.textContent='Admin telah menghapus lobby '+(code||'ini')+'. Kode room tidak bisa dipakai lagi — buat room baru atau main solo.';
+}
+
+// Hook score: whenever score/floor changes in VS, push to server
+// We wrap updateHUD and onLandOnPlatform tail
+const _origUpdateHUD = updateHUD;
+updateHUD = function(){
+  _origUpdateHUD();
+  if(VS.enabled && VS.ws && VS.ws.readyState===1){
+    // throttle: only send every 400ms
+    const now = Date.now();
+    if(!VS._lastPush || now - VS._lastPush > 400){
+      VS._lastPush = now;
+      VS.ws.send(JSON.stringify({type:'score_update', score: (typeof score!=='undefined'?score:0), floor: (typeof floorLevel!=='undefined'?floorLevel:0), streak: (typeof streak!=='undefined'?streak:0)}));
+    }
+    const lbT = document.getElementById('vs-lb-timer');
+    if(lbT && typeof timeLeft!=='undefined' && timeLeft<9000){
+      const m=String(Math.floor(timeLeft/60)).padStart(2,'0'); const s=String(timeLeft%60).padStart(2,'0');
+      lbT.textContent = m+':'+s;
+    }
+  }
+};
+// Auto-fill join code from URL
+(function(){
+  const u=new URLSearchParams(location.search);
+  const c=u.get('code');
+  if(c){ const el=document.getElementById('vs-join-code'); if(el) el.value=c.toUpperCase(); }
+})();
+
+// ================= TELEMETRI PEMAIN (untuk penonton admin) =================
+// Selama mabar, klien mengirim snapshot ringkas ~8x/detik ke server.
+// Server meneruskannya HANYA ke admin yang menonton room tersebut.
+const VS_TELEMETRY_MS = 125;
+let vsTelemTimer = null;
+
+function vsRound2(n) {
+  const v = Number(n);
+  return isFinite(v) ? Math.round(v * 100) / 100 : 0;
+}
+function vsOptionSnapshot(p) {
+  if (!p) return null;
+  return {
+    x: vsRound2(p.wx), y: vsRound2(p.wy),
+    t: String(p.text || '').slice(0, 80),
+    ok: p.isCorrect ? 1 : 0,
+    st: p.status === 'correct' ? 'c' : p.status === 'wrong' ? 'w' : 'n',
+    br: p.broken ? 1 : 0,
+    fy: vsRound2(p.fallY || 0),
+  };
+}
+function vsCollectPlayerState() {
+  const base = (typeof currentBasePlat !== 'undefined') ? currentBasePlat : null;
+  const snap = {
+    f: (typeof floorLevel === 'number' ? floorLevel : 0) | 0,
+    sc: (typeof score === 'number' ? score : 0) | 0,
+    stk: (typeof streak === 'number' ? streak : 0) | 0,
+    cx: vsRound2(cam.x), cy: vsRound2(cam.y),
+    sx: vsRound2(star.wx), sy: vsRound2(star.wy),
+    ss: star.state || 'idle', se: star.expression || 'happy',
+    sr: vsRound2(star.rotation || 0), sk: vsRound2(star.progress || 0),
+    kx: vsRound2(star.scaleX || 1), ky: vsRound2(star.scaleY || 1),
+    b: base ? [vsRound2(base.wx), vsRound2(base.wy)] : null,
+    l: vsOptionSnapshot(leftOptionPlat),
+    r: vsOptionSnapshot(rightOptionPlat),
+    tr: letitedPlatforms.slice(-8).map((p) => [vsRound2(p.wx), vsRound2(p.wy), (p.level || 0) | 0, p.status || 'correct']),
+    q: null,
+  };
+  const qText = document.getElementById('q-text');
+  const qEmoji = document.getElementById('q-emoji');
+  if (qText && qEmoji) snap.q = { t: String(qText.textContent || '').slice(0, 160), e: String(qEmoji.textContent || '').slice(0, 8) };
+  return snap;
+}
+function vsPushPlayerState() {
+  if (!VS.enabled || !gameRunning) return;
+  if (!VS.ws || VS.ws.readyState !== 1) return;
+  try { VS.ws.send(JSON.stringify({ type: 'player_state', s: vsCollectPlayerState() })); } catch (e) {}
+}
+function vsStartTelemetry() {
+  vsStopTelemetry();
+  vsTelemTimer = setInterval(vsPushPlayerState, VS_TELEMETRY_MS);
+}
+function vsStopTelemetry() {
+  if (vsTelemTimer) { try { clearInterval(vsTelemTimer); } catch (e) {} vsTelemTimer = null; }
+}
+
+// ================= SINKRONISASI JAM PERTANDINGAN =================
+// Server mengirim `remaining` (detik) dan `remainingMs` (milidetik) sisa waktu
+// saat pesan dibuat. Klien mengubahnya menjadi deadline LOKAL, lalu HUD pemain,
+// timer leaderboard, dan status spectator admin menunjuk detik yang sama tanpa
+// terpengaruh beda jam antar perangkat maupun latensi pengiriman pesan.
+// Tick dijadwalkan tepat di batas detik deadline (bukan interval buta) supaya
+// angka detik di HUD berubah bersamaan dengan yang dihitung admin.
+let vsMatchDeadline = 0;
+let vsMatchTimer = null;
+
+function vsStopMatchClock() {
+  if (vsMatchTimer) { try { clearTimeout(vsMatchTimer); } catch (e) {} vsMatchTimer = null; }
+  vsMatchDeadline = 0;
+}
+
+function vsScheduleMatchTick() {
+  if (!gameRunning || !vsMatchDeadline) return;
+  const remainMs = vsMatchDeadline - Date.now();
+  const remain = Math.max(0, Math.ceil(remainMs / 1000));
+  timeLeft = remain;
+  updateHUD();
+  if (remain <= 0) { endGame(); return; }
+  // Sisa milidetik menuju detik berikutnya: display berubah tepat di boundary.
+  const msToNext = remainMs - (remain - 1) * 1000;
+  vsMatchTimer = setTimeout(vsScheduleMatchTick, Math.max(1, Math.ceil(msToNext)));
+  timerInterval = vsMatchTimer; // biar clearInterval(timerInterval) milik core tetap bekerja
+}
+
+function vsSyncMatchClock(msg) {
+  const remaining = Number(msg && msg.remaining);
+  const remainingMsVal = Number(msg && msg.remainingMs);
+  const duration = Number(msg && msg.duration);
+  vsMatchDeadline = 0;
+  if (isFinite(duration) && duration >= 9000) return false; // Tanpa Batas
+  // Presisi milidetik lebih diutamakan supaya detik HUD sama dengan admin.
+  let ms = null;
+  if (msg && msg.remainingMs != null && isFinite(remainingMsVal) && remainingMsVal >= 0) ms = remainingMsVal;
+  else if (isFinite(remaining) && remaining >= 0) ms = remaining * 1000;
+  if (ms == null) return false; // Server lama / Tanpa Batas: timer lokal bawaan
+  if (typeof timerInterval !== 'undefined' && timerInterval) {
+    try { clearInterval(timerInterval); } catch (e) {}
+    timerInterval = null;
+  }
+  vsStopMatchClock();
+  vsMatchDeadline = Date.now() + ms;
+  vsScheduleMatchTick();
+  return true;
+}
+
+// ================= MODE PENONTON ADMIN (SPECTATOR) =================
+// Admin membuka /game.html?code=KODE&spectate=1 (tombol "Tonton Live" di panel
+// admin). Tiap tim dapat satu pane kamera hasil render 3D yang sama, jadi admin
+// melihat sudut pandang tiap pemain secara langsung (bukan video stream).
+// Fitur: tab tim, mode fokus, zoom in/out per pemain, statistik & papan soal.
+const SPEC_MIN_FRAME_MS = 30;   // ~30 fps: beberapa kamera software sekaligus
+const SPEC_STALE_MS = 4000;
+const SPEC_MIN_ZOOM = 0.7;
+const SPEC_MAX_ZOOM = 2.4;
+const SPEC_TAU = Math.PI * 2;
+
+const SPEC = {
+  active: false, connected: false, code: null, pass: '',
+  status: 'lobby', startedAt: null, deadlineAt: 0, duration: 0,
+  round: 0, result: null, resultVisible: false,
+  teams: new Map(), order: [], selectedId: null, focus: false,
+  hover: null, err: '',
+  lastFrameAt: 0, lastDrawAt: 0, fps: 0, layout: null,
+};
+
+const specCloudCache = new Map();
+
+function specStoredPass() {
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      return String(sessionStorage.getItem('sev7en-admin-pass') || '');
+    }
+  } catch (e) {}
+  return '';
+}
+function specStorePass(pass) {
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage && pass) sessionStorage.setItem('sev7en-admin-pass', String(pass));
+  } catch (e) {}
+}
+function specRoundRect(x, y, w, h, r) {
+  const rad = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+function specSetFont(size, weight) {
+  ctx.font = (weight || 800) + ' ' + Math.round(size) + 'px "Segoe UI", Tahoma, sans-serif';
+}
+function specText(text, x, y, size, weight, color, align, baseline) {
+  specSetFont(size, weight);
+  ctx.fillStyle = color || '#f8fafc';
+  ctx.textAlign = align || 'left';
+  ctx.textBaseline = baseline || 'middle';
+  ctx.fillText(String(text), x, y);
+}
+function specFitText(text, maxW, size, weight) {
+  const s = String(text == null ? '' : text);
+  if (!(maxW > 8)) return s;
+  specSetFont(size, weight);
+  if (ctx.measureText(s).width <= maxW) return s;
+  let cut = s;
+  while (cut.length > 1 && ctx.measureText(cut + '…').width > maxW) cut = cut.slice(0, -1);
+  return cut + '…';
+}
+function specRectHit(r, x, y) {
+  return !!r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+}
+function specRemainingSec(now) {
+  if (!SPEC.deadlineAt) return null;
+  return Math.max(0, Math.ceil((SPEC.deadlineAt - now) / 1000));
+}
+// Deadline lokal dari `remaining`/`remainingMs` server: sama dengan pemain.
+// `remainingMs` (bila ada) dipakai supaya detiknya persis sama, bukan ±1 detik.
+function specSyncDeadline(remaining, duration, remainingMsVal) {
+  SPEC.deadlineAt = 0;
+  const ms = Number(remainingMsVal);
+  const sec = Number(remaining);
+  const total = Number(duration);
+  if (isFinite(total) && total >= 9000) return false; // Tanpa Batas
+  if (remainingMsVal != null && isFinite(ms) && ms >= 0) {
+    const cap = isFinite(total) && total > 0 ? total * 1000 : ms;
+    SPEC.deadlineAt = Date.now() + Math.min(cap, ms);
+    return true;
+  }
+  if (remaining == null || !isFinite(sec) || sec < 0) return false;
+  const limit = isFinite(total) && total > 0 ? total : sec;
+  SPEC.deadlineAt = Date.now() + Math.min(limit, sec) * 1000;
+  return true;
+}
+function specStatusText(now) {
+  if (SPEC.resultVisible) return 'SELESAI';
+  if (SPEC.status === 'playing') {
+    const d = Number(SPEC.duration) || 0;
+    const st = Number(SPEC.startedAt) || 0;
+    if (d >= 9000) return 'BERMAIN';
+    let remain = specRemainingSec(now);
+    if (remain == null) {
+      // Fallback server lama: hitung dari startedAt absolut.
+      if (!st) return 'BERMAIN';
+      remain = Math.max(0, Math.round(d - (now - st) / 1000));
+    }
+    remain = Math.max(0, Math.min(d || remain, remain));
+    return 'BERMAIN ' + String(Math.floor(remain / 60)).padStart(2, '0') + ':' + String(remain % 60).padStart(2, '0');
+  }
+  if (SPEC.status === 'ended') return 'SELESAI';
+  return 'LOBBY';
+}
+
+// --- Hasil akhir (Game Over) di layar spectator
+function specSyncResultTeams(result) {
+  if (!result || !Array.isArray(result.teams)) return;
+  for (const info of result.teams) {
+    const team = specEnsureTeam(info.id, info.name);
+    if (!team) continue;
+    if (info.name) team.name = String(info.name).slice(0, 24);
+    if (typeof info.score === 'number' && isFinite(info.score)) team.score = Math.max(0, info.score | 0);
+    if (typeof info.floor === 'number' && isFinite(info.floor)) team.floor = Math.max(0, info.floor | 0);
+    if (typeof info.streak === 'number' && isFinite(info.streak)) team.streak = info.streak | 0;
+  }
+}
+function specShowResult(result) {
+  if (!result || typeof result !== 'object') return false;
+  SPEC.result = result;
+  SPEC.resultVisible = true;
+  SPEC.status = 'ended';
+  SPEC.deadlineAt = 0;
+  SPEC.round = Number(result.round) || SPEC.round || 0;
+  specSyncResultTeams(result);
+  return true;
+}
+function specHideResult() {
+  SPEC.result = null;
+  SPEC.resultVisible = false;
+}
+function specResetRoundTeams() {
+  for (const team of SPEC.teams.values()) {
+    team.snap = null;
+    team.target = null;
+    team.prevFloor = null;
+    team.prevStreak = null;
+    team.event = '';
+    team.eventAt = 0;
+    team.lastAt = 0;
+    team.online = true;
+  }
+}
+
+function specDefaultRemote() {
+  return {
+    base: { wx: 0, wy: 0, w: 220, h: 30, isStart: true, level: 0, status: 'correct', fallY: 0 },
+    left: { wx: -230, wy: -210, w: 250, h: 32, text: '', isCorrect: true, status: 'neutral', broken: false, fallY: 0, side: 'left', level: 1 },
+    right: { wx: 230, wy: -210, w: 250, h: 32, text: '', isCorrect: false, status: 'neutral', broken: false, fallY: 0, side: 'right', level: 1 },
+    trail: [],
+  };
+}
+function specEnsureTeam(id, name) {
+  if (!id) return null;
+  let team = SPEC.teams.get(id);
+  if (!team) {
+    team = {
+      id: id, name: String(name || 'TIM').slice(0, 24),
+      score: 0, floor: 0, streak: 0,
+      online: true, lastAt: 0, snap: null, zoom: 1,
+      prevFloor: null, prevStreak: null,
+      event: '', eventAt: 0,
+      view: { camX: 0, camY: 0, starX: 0, starY: -48, rot: 0, scaleX: 1, scaleY: 1 },
+      target: null,
+      remote: specDefaultRemote(),
+    };
+    SPEC.teams.set(id, team);
+    SPEC.order.push(id);
+    if (!SPEC.selectedId) SPEC.selectedId = id;
+  } else if (name) {
+    team.name = String(name).slice(0, 24);
+  }
+  return team;
+}
+function specSyncRoom(room) {
+  if (!room || !Array.isArray(room.teams)) return;
+  for (const info of room.teams) {
+    const team = specEnsureTeam(info.id, info.name);
+    if (!team) continue;
+    team.name = String(info.name || team.name).slice(0, 24);
+    if (typeof info.score === 'number' && isFinite(info.score)) team.score = info.score | 0;
+    if (typeof info.floor === 'number' && isFinite(info.floor)) team.floor = info.floor | 0;
+    if (typeof info.streak === 'number' && isFinite(info.streak)) team.streak = info.streak | 0;
+  }
+  if (room.status) SPEC.status = room.status;
+}
+function specApplyOption(opt, data, side, level) {
+  if (!opt) return;
+  const oldX = opt.wx, oldY = opt.wy;
+  if (!data || typeof data !== 'object') {
+    opt.wx = 0; opt.wy = 0; opt.text = ''; opt.status = 'neutral';
+    opt.isCorrect = false; opt.broken = false; opt.fallY = 0;
+  } else {
+    opt.wx = Number(data.x) || 0;
+    opt.wy = Number(data.y) || 0;
+    opt.text = String(data.t || '').slice(0, 80);
+    opt.isCorrect = !!data.ok;
+    opt.status = data.st === 'c' ? 'correct' : data.st === 'w' ? 'wrong' : 'neutral';
+    opt.broken = !!data.br;
+    opt.fallY = Number(data.fy) || 0;
+  }
+  opt.side = side;
+  opt.level = level;
+  if (Math.abs(oldX - opt.wx) > 0.5 || Math.abs(oldY - opt.wy) > 0.5) opt._mesh3d = null;
+}
+function specApplySnapshot(team, s) {
+  if (!team || !s || typeof s !== 'object') return;
+  const now = Date.now();
+  const floor = Math.max(0, Number(s.f) || 0);
+  const streak = Math.max(0, Number(s.stk) || 0);
+  team.score = Math.max(0, Number(s.sc) || 0);
+  team.floor = floor;
+  team.streak = streak;
+  team.snap = s;
+  team.lastAt = now;
+  team.online = true;
+  if (team.prevFloor != null) {
+    if (floor > team.prevFloor) { team.event = '⬆ NAIK +' + (floor - team.prevFloor); team.eventAt = now; }
+    else if (streak === 0 && (team.prevStreak || 0) > 0) { team.event = '💥 SALAH'; team.eventAt = now; }
+  }
+  team.prevFloor = floor;
+  team.prevStreak = streak;
+  team.target = {
+    camX: Number(s.cx) || 0, camY: Number(s.cy) || 0,
+    starX: Number(s.sx) || 0, starY: Number(s.sy) || -48,
+    rot: Number(s.sr) || 0,
+    scaleX: Number(s.kx) || 1, scaleY: Number(s.ky) || 1,
+    state: String(s.ss || 'idle'), expr: String(s.se || 'happy'),
+  };
+  const remote = team.remote;
+  if (Array.isArray(s.b) && s.b.length >= 2) {
+    remote.base.wx = Number(s.b[0]) || 0;
+    remote.base.wy = Number(s.b[1]) || 0;
+    remote.base.level = floor;
+    remote.base.isStart = floor === 0;
+    remote.base.status = 'correct';
+    remote.base.fallY = 0;
+  }
+  specApplyOption(remote.left, s.l, 'left', floor + 1);
+  specApplyOption(remote.right, s.r, 'right', floor + 1);
+  const tr = Array.isArray(s.tr) ? s.tr.slice(-8) : [];
+  while (remote.trail.length < tr.length) remote.trail.push({ wx: 0, wy: 0, w: 220, h: 30, level: 0, status: 'correct', fallY: 0 });
+  if (remote.trail.length > tr.length) remote.trail.length = tr.length;
+  for (let i = 0; i < tr.length; i++) {
+    const row = tr[i], p = remote.trail[i];
+    if (!Array.isArray(row)) continue;
+    const nx = Number(row[0]) || 0, ny = Number(row[1]) || 0;
+    if (Math.abs(p.wx - nx) > 0.5 || Math.abs(p.wy - ny) > 0.5) p._mesh3d = null;
+    p.wx = nx; p.wy = ny;
+    p.level = Math.max(0, Number(row[2]) || 0);
+    p.status = row[3] === 'wrong' ? 'wrong' : row[3] === 'neutral' ? 'neutral' : 'correct';
+    p.isStart = p.level === 0;
+    p.fallY = 0;
+  }
+}
+function specSelectedTeam() {
+  return SPEC.teams.get(SPEC.selectedId) || SPEC.teams.get(SPEC.order[0]) || null;
+}
+function specSelect(teamId) {
+  if (teamId && SPEC.teams.has(teamId)) SPEC.selectedId = teamId;
+}
+function specToggleFocus() {
+  if (!SPEC.selectedId) return;
+  SPEC.focus = !SPEC.focus;
+}
+function specSetZoom(teamId, zoom) {
+  const team = teamId ? SPEC.teams.get(teamId) : null;
+  if (!team) return;
+  const n = Number(zoom);
+  if (!isFinite(n)) return;
+  team.zoom = Math.max(SPEC_MIN_ZOOM, Math.min(SPEC_MAX_ZOOM, Math.round(n * 100) / 100));
+}
+function specZoomBy(teamId, delta) {
+  const team = teamId ? SPEC.teams.get(teamId) : null;
+  if (!team) return;
+  specSetZoom(teamId, (team.zoom || 1) + Number(delta || 0));
+}
+function specCloudsFor(camY) {
+  const band = Math.round((Number(camY) || 0) / 900);
+  let arr = specCloudCache.get(band);
+  if (arr) return arr;
+  const centerY = band * 900;
+  arr = [];
+  for (let i = 0; i < 16; i++) {
+    arr.push({
+      offsetX: (Math.random() - 0.5) * 2600,
+      worldY: centerY + 620 - i * 190 - Math.random() * 120,
+      scale: 0.6 + Math.random() * 0.7,
+      speed: (Math.random() * 0.4 + 0.15) * (Math.random() < 0.5 ? 1 : -1),
+      worldZ: -(800 + Math.random() * 2000),
+    });
+  }
+  if (specCloudCache.size > 14) specCloudCache.delete(specCloudCache.keys().next().value);
+  specCloudCache.set(band, arr);
+  return arr;
+}
+
+// --- Layout: top bar (LIVE, kode, status, tombol), tab tim, grid pane, info bar
+function specComputeLayout(width, height) {
+  const vw = Math.max(320, Number(width) || 0);
+  const vh = Math.max(240, Number(height) || 0);
+  const pad = Math.max(8, Math.min(18, Math.round(Math.min(vw, vh) * 0.014)));
+  const topH = Math.max(50, Math.min(78, Math.round(vh * 0.078)));
+  const tabH = Math.max(42, Math.min(62, Math.round(vh * 0.062)));
+  const infoH = Math.max(74, Math.min(112, Math.round(vh * 0.135)));
+  const gridX = pad, gridY = topH + tabH + 6;
+  const gridW = vw - pad * 2;
+  const gridH = Math.max(80, vh - gridY - infoH - pad);
+  const ids = SPEC.focus && SPEC.selectedId ? [SPEC.selectedId] : SPEC.order.slice();
+  const n = ids.length;
+  const gap = Math.max(6, Math.min(14, Math.round(Math.min(gridW, gridH) * 0.018)));
+  let cols, rows;
+  if (SPEC.focus || n <= 1) { cols = 1; rows = 1; }
+  else if (n === 2) { cols = 2; rows = 1; }
+  else if (n <= 4) { cols = 2; rows = 2; }
+  else if (n <= 6) { cols = 3; rows = 2; }
+  else if (n <= 9) { cols = 3; rows = 3; }
+  else { cols = 4; rows = Math.ceil(n / 4); }
+  const paneW = (gridW - gap * (cols - 1)) / cols;
+  const paneH = (gridH - gap * (rows - 1)) / rows;
+  const panes = [];
+  for (let i = 0; i < ids.length; i++) {
+    const col = i % cols, row = Math.floor(i / cols);
+    const x = gridX + col * (paneW + gap);
+    const y = gridY + row * (paneH + gap);
+    const headerH = Math.max(26, Math.min(46, Math.round(paneH * 0.13)));
+    const btnW = Math.max(22, Math.min(34, Math.round(headerH * 0.8)));
+    const btnH = Math.max(16, Math.min(26, Math.round(headerH * 0.64)));
+    const btnY = y + (headerH - btnH) / 2;
+    const right = x + paneW - 4;
+    const zoomIn = { x: right - btnW, y: btnY, w: btnW, h: btnH };
+    const zoomReset = { x: zoomIn.x - btnW - 4, y: btnY, w: btnW + 14, h: btnH };
+    const zoomOut = { x: zoomReset.x - btnW - 4, y: btnY, w: btnW, h: btnH };
+    panes.push({ teamId: ids[i], x: x, y: y, w: paneW, h: paneH, headerH: headerH, zoomIn: zoomIn, zoomOut: zoomOut, zoomReset: zoomReset });
+  }
+  const tabs = [];
+  const tn = Math.max(1, SPEC.order.length);
+  const tabGap = 6;
+  const availW = vw - pad * 2;
+  let tabW = Math.floor((availW - tabGap * (tn - 1)) / tn);
+  tabW = Math.max(56, Math.min(210, tabW));
+  if (tabW * tn + tabGap * (tn - 1) > availW) tabW = Math.max(44, Math.floor((availW - tabGap * (tn - 1)) / tn));
+  for (let i = 0; i < SPEC.order.length; i++) {
+    tabs.push({ teamId: SPEC.order[i], x: pad + i * (tabW + tabGap), y: topH + 4, w: tabW, h: tabH - 8 });
+  }
+  const barBtnH = Math.max(24, Math.min(34, Math.round(topH * 0.52)));
+  const exitBtn = { x: vw - pad - 96, y: (topH - barBtnH) / 2, w: 96, h: barBtnH };
+  const modeBtn = { x: exitBtn.x - 100 - 8, y: exitBtn.y, w: 100, h: barBtnH };
+  let result = null;
+  if (SPEC.resultVisible) {
+    const teamCount = SPEC.result && Array.isArray(SPEC.result.teams) ? Math.min(SPEC.result.teams.length, 10) : 0;
+    const cw = Math.min(vw - pad * 2, Math.max(340, Math.min(760, vw * 0.66)));
+    const ch = Math.min(vh - topH - pad * 2, Math.max(340, Math.min(660, 270 + teamCount * 30)));
+    const rx = (vw - cw) / 2;
+    const ry = topH + Math.max(pad, (vh - topH - ch) / 2);
+    const bH = Math.max(30, Math.min(42, ch * 0.075));
+    const bW = Math.max(110, Math.min(170, cw * 0.26));
+    const by = ry + ch - bH - 16;
+    const exit = { x: rx + cw - bW - 18, y: by, w: bW, h: bH };
+    const dismiss = { x: exit.x - bW - 10, y: by, w: bW, h: bH };
+    result = { x: rx, y: ry, w: cw, h: ch, dismiss: dismiss, exit: exit };
+  }
+  return {
+    W: vw, H: vh, pad: pad, topH: topH, tabH: tabH, infoH: infoH,
+    grid: { x: gridX, y: gridY, w: gridW, h: gridH },
+    panes: panes, tabs: tabs, exit: exitBtn, mode: modeBtn, result: result,
+    info: { x: pad, y: vh - infoH, w: vw - pad * 2, h: infoH - pad },
+  };
+}
+function specHitTest(x, y) {
+  const L = SPEC.layout || specComputeLayout(W, H);
+  if (!L) return null;
+  if (SPEC.resultVisible && L.result) {
+    if (specRectHit(L.result.dismiss, x, y)) return { kind: 'resultDismiss' };
+    if (specRectHit(L.result.exit, x, y)) return { kind: 'resultExit' };
+    if (specRectHit(L.exit, x, y)) return { kind: 'exit' };
+    return null; // jangan tembus ke tab/pane di belakang kartu hasil
+  }
+  if (specRectHit(L.exit, x, y)) return { kind: 'exit' };
+  if (specRectHit(L.mode, x, y)) return { kind: 'mode' };
+  for (const tb of L.tabs) if (specRectHit(tb, x, y)) return { kind: 'tab', teamId: tb.teamId };
+  for (const p of L.panes) {
+    if (specRectHit(p.zoomIn, x, y)) return { kind: 'zoomIn', teamId: p.teamId };
+    if (specRectHit(p.zoomOut, x, y)) return { kind: 'zoomOut', teamId: p.teamId };
+    if (specRectHit(p.zoomReset, x, y)) return { kind: 'zoomReset', teamId: p.teamId };
+    if (specRectHit(p, x, y)) return { kind: 'pane', teamId: p.teamId };
+  }
+  return null;
+}
+
+// --- Interpolasi: telemetri 8 Hz, gerakan dihaluskan di sisi admin
+function specAdvanceViews(dt) {
+  const k = 1 - Math.exp(-Math.max(1, dt) / 80);
+  for (const team of SPEC.teams.values()) {
+    if (!team.target) continue;
+    const v = team.view, tg = team.target;
+    v.camX += (tg.camX - v.camX) * k;
+    v.camY += (tg.camY - v.camY) * k;
+    v.starX += (tg.starX - v.starX) * k;
+    v.starY += (tg.starY - v.starY) * k;
+    v.rot += (tg.rot - v.rot) * k;
+    v.scaleX += (tg.scaleX - v.scaleX) * k;
+    v.scaleY += (tg.scaleY - v.scaleY) * k;
+  }
+}
+
+// --- Gambar scene 3D satu kamera tim ke dalam rect pane (clip + transform)
+function specDrawPaneScene(p, team, t) {
+  const v = team.view, tg = team.target;
+  ctx.save();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.beginPath();
+  ctx.rect(p.x, p.y, p.w, p.h);
+  ctx.clip();
+  ctx.setTransform(DPR, 0, 0, DPR, p.x * DPR, p.y * DPR);
+  const saved = {
+    W: W, H: H, STEP_X: STEP_X,
+    camX: cam.x, camY: cam.y,
+    star: {
+      wx: star.wx, wy: star.wy, rotation: star.rotation, scaleX: star.scaleX, scaleY: star.scaleY,
+      state: star.state, expression: star.expression, progress: star.progress, _yaw: star._yaw, _bob: star._bob,
+    },
+    base: currentBasePlat, left: leftOptionPlat, right: rightOptionPlat,
+    trail: letitedPlatforms, particles: particles, texts: floatingTexts, clouds: bgClouds,
+  };
+  try {
+    W = p.w; H = p.h; STEP_X = 230;
+    cam.x = v.camX; cam.y = v.camY;
+    star.wx = v.starX; star.wy = v.starY; star.rotation = v.rot;
+    star.scaleX = v.scaleX; star.scaleY = v.scaleY;
+    star.state = tg.state; star.expression = tg.expr;
+    star.progress = 0; star._yaw = 0;
+    currentBasePlat = team.remote.base;
+    leftOptionPlat = team.remote.left;
+    rightOptionPlat = team.remote.right;
+    letitedPlatforms = team.remote.trail;
+    particles = [];
+    floatingTexts = [];
+    bgClouds = specCloudsFor(v.camY);
+    drawWorldScene(t, { zoom: team.zoom });
+  } finally {
+    W = saved.W; H = saved.H; STEP_X = saved.STEP_X;
+    cam.x = saved.camX; cam.y = saved.camY;
+    star.wx = saved.star.wx; star.wy = saved.star.wy; star.rotation = saved.star.rotation;
+    star.scaleX = saved.star.scaleX; star.scaleY = saved.star.scaleY;
+    star.state = saved.star.state; star.expression = saved.star.expression;
+    star.progress = saved.star.progress; star._yaw = saved.star._yaw; star._bob = saved.star._bob;
+    currentBasePlat = saved.base; leftOptionPlat = saved.left; rightOptionPlat = saved.right;
+    letitedPlatforms = saved.trail; particles = saved.particles; floatingTexts = saved.texts;
+    bgClouds = saved.clouds;
+    ctx.restore();
+  }
+}
+function specPaneButton(rect, label, hovered) {
+  specRoundRect(rect.x, rect.y, rect.w, rect.h, 6);
+  ctx.fillStyle = hovered ? 'rgba(251,191,36,0.35)' : 'rgba(15,23,42,0.72)';
+  ctx.fill();
+  ctx.strokeStyle = hovered ? '#fbbf24' : 'rgba(148,163,184,0.45)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  specText(label, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(10, rect.h * 0.62), 900, '#f8fafc', 'center');
+}
+function specDrawPane(p, team, t, now) {
+  const online = team.online && (now - team.lastAt) < SPEC_STALE_MS;
+  const hasData = !!(team.snap && team.target);
+  if (hasData) {
+    specDrawPaneScene(p, team, t);
+  } else {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = '#0a1020';
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+    specText('KAMERA ' + String(team.name || '').toUpperCase(), p.x + p.w / 2, p.y + p.h * 0.42, Math.max(11, Math.min(18, p.h * 0.10)), 900, '#334155', 'center');
+    specText(SPEC.status === 'playing' ? 'Menunggu data pemain…' : 'Tim belum mulai bermain', p.x + p.w / 2, p.y + p.h * 0.54, Math.max(9, Math.min(14, p.h * 0.075)), 700, '#475569', 'center');
+  }
+  // Header pane
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const hh = p.headerH;
+  const grad = ctx.createLinearGradient(0, p.y, 0, p.y + hh * 1.4);
+  grad.addColorStop(0, 'rgba(4,8,18,0.92)');
+  grad.addColorStop(1, 'rgba(4,8,18,0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(p.x, p.y, p.w, hh * 1.4);
+  ctx.beginPath();
+  ctx.arc(p.x + 11, p.y + hh / 2, Math.max(3, hh * 0.11), 0, SPEC_TAU);
+  ctx.fillStyle = online ? '#22c55e' : '#ef4444';
+  ctx.fill();
+  const nameSize = Math.max(10, Math.min(18, hh * 0.44));
+  const nameMax = Math.max(40, p.w - 150);
+  specText(specFitText(team.name, nameMax, nameSize, 900), p.x + 20, p.y + hh * 0.34, nameSize, 900, '#f8fafc');
+  const statSize = Math.max(8, Math.min(12, hh * 0.28));
+  const statText = (team.floor * 100) + 'm · ' + team.score + ' pts · x' + team.streak;
+  specText(specFitText(statText, nameMax + 40, statSize, 700), p.x + 20, p.y + hh * 0.72, statSize, 700, '#7dd3fc');
+  // Zoom controls per pemain
+  const hov = SPEC.hover || {};
+  specPaneButton(p.zoomOut, '−', hov.kind === 'zoomOut' && hov.teamId === team.id);
+  specPaneButton(p.zoomReset, Math.round((team.zoom || 1) * 100) + '%', hov.kind === 'zoomReset' && hov.teamId === team.id);
+  specPaneButton(p.zoomIn, '+', hov.kind === 'zoomIn' && hov.teamId === team.id);
+  // Event terakhir (naik / salah)
+  if (team.event && now - team.eventAt < 1800) {
+    const fade = 1 - (now - team.eventAt) / 1800;
+    const chipW = Math.max(70, p.w * 0.3);
+    const chipH = Math.max(16, Math.min(24, hh * 0.6));
+    const cx = p.x + p.w - 8 - chipW, cy = p.y + p.h - 10 - chipH;
+    specRoundRect(cx, cy, chipW, chipH, chipH / 2);
+    ctx.globalAlpha = Math.max(0, fade);
+    ctx.fillStyle = team.event.indexOf('SALAH') >= 0 ? 'rgba(239,68,68,0.85)' : 'rgba(34,197,94,0.85)';
+    ctx.fill();
+    specText(team.event, cx + chipW / 2, cy + chipH / 2, Math.max(8, chipH * 0.55), 900, '#f8fafc', 'center');
+    ctx.globalAlpha = 1;
+  }
+  // Border seleksi
+  if (SPEC.selectedId === team.id) {
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(p.x + 1.5, p.y + 1.5, p.w - 3, p.h - 3);
+  } else {
+    ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
+  }
+  if (!online && hasData) {
+    specRoundRect(p.x + 8, p.y + p.h - 26, 74, 18, 9);
+    ctx.fillStyle = 'rgba(239,68,68,0.85)';
+    ctx.fill();
+    specText('OFFLINE', p.x + 45, p.y + p.h - 17, 10, 900, '#fff', 'center');
+  }
+}
+function specDrawButton(rect, label, active, hovered) {
+  specRoundRect(rect.x, rect.y, rect.w, rect.h, 8);
+  ctx.fillStyle = active ? 'rgba(251,191,36,0.9)' : hovered ? 'rgba(148,163,184,0.30)' : 'rgba(148,163,184,0.16)';
+  ctx.fill();
+  ctx.strokeStyle = active ? '#fbbf24' : 'rgba(148,163,184,0.35)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  specText(label, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(10, rect.h * 0.42), 900, active ? '#0f172a' : '#e2e8f0', 'center');
+}
+function specDrawTopBar(L, t, now) {
+  const topH = L.topH, pad = L.pad, cy = topH / 2;
+  ctx.fillStyle = '#0b1224';
+  ctx.fillRect(0, 0, W, topH);
+  ctx.fillStyle = 'rgba(251,191,36,0.9)';
+  ctx.fillRect(0, topH - 2, W, 2);
+  const pulse = 0.45 + 0.55 * Math.abs(Math.sin(t * 0.004));
+  ctx.beginPath();
+  ctx.arc(pad + 8, cy, Math.max(5, topH * 0.10), 0, SPEC_TAU);
+  ctx.fillStyle = SPEC.connected ? 'rgba(239,68,68,' + pulse.toFixed(2) + ')' : '#64748b';
+  ctx.fill();
+  let x = pad + 22;
+  const titleSize = Math.max(11, Math.min(20, topH * 0.34));
+  const title = specFitText('TONTON LIVE', Math.max(60, W * 0.17), titleSize, 900);
+  specText(title, x, cy, titleSize, 900, '#f8fafc');
+  specSetFont(titleSize, 900);
+  x += ctx.measureText(title).width + 12;
+  const codeSize = Math.max(9, Math.min(14, topH * 0.25));
+  const codeTxt = 'KODE ' + (SPEC.code || '—');
+  specSetFont(codeSize, 900);
+  const codeW = ctx.measureText(codeTxt).width + 20;
+  const codeH = Math.max(20, topH * 0.46);
+  specRoundRect(x, cy - codeH / 2, codeW, codeH, codeH / 2);
+  ctx.fillStyle = 'rgba(251,191,36,0.14)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(251,191,36,0.55)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  specText(codeTxt, x + codeW / 2, cy, codeSize, 900, '#fbbf24', 'center');
+  x += codeW + 12;
+  const statusTxt = specStatusText(now);
+  const statusMax = Math.max(40, L.mode.x - x - 12);
+  const statusSize = Math.max(10, Math.min(14, topH * 0.26));
+  const statusText = specFitText(statusTxt, statusMax, statusSize, 900);
+  specText(statusText, x, cy, statusSize, 900, SPEC.status === 'playing' ? '#4ade80' : SPEC.status === 'ended' ? '#94a3b8' : '#60a5fa');
+  const hov = SPEC.hover || {};
+  specDrawButton(L.mode, SPEC.focus ? '▦ GRID' : '⛶ FOKUS', false, hov.kind === 'mode');
+  specDrawButton(L.exit, '✕ KELUAR', false, hov.kind === 'exit');
+}
+function specDrawTabs(L, now) {
+  if (!L.tabs.length) return;
+  ctx.fillStyle = 'rgba(15,23,42,0.55)';
+  ctx.fillRect(0, L.topH, W, L.tabH);
+  const hov = SPEC.hover || {};
+  for (const tb of L.tabs) {
+    const team = SPEC.teams.get(tb.teamId);
+    if (!team) continue;
+    const selected = SPEC.selectedId === tb.teamId;
+    const hovered = hov.kind === 'tab' && hov.teamId === tb.teamId;
+    specRoundRect(tb.x, tb.y, tb.w, tb.h, Math.min(10, tb.h * 0.28));
+    ctx.fillStyle = selected ? 'rgba(251,191,36,0.16)' : hovered ? 'rgba(148,163,184,0.20)' : 'rgba(148,163,184,0.07)';
+    ctx.fill();
+    ctx.strokeStyle = selected ? '#fbbf24' : 'rgba(148,163,184,0.25)';
+    ctx.lineWidth = selected ? 2 : 1;
+    ctx.stroke();
+    const online = team.online && (now - team.lastAt) < SPEC_STALE_MS;
+    ctx.beginPath();
+    ctx.arc(tb.x + 10, tb.y + tb.h / 2, 3.5, 0, SPEC_TAU);
+    ctx.fillStyle = online ? '#22c55e' : '#ef4444';
+    ctx.fill();
+    const nameSize = Math.max(9, Math.min(13, tb.h * 0.30));
+    specText(specFitText(team.name, tb.w - 24, nameSize, 800), tb.x + 18, tb.y + tb.h * 0.38, nameSize, 800, '#f8fafc');
+    const subSize = Math.max(8, Math.min(11, tb.h * 0.24));
+    specText(specFitText((team.floor * 100) + 'm · ' + team.score + ' pts', tb.w - 20, subSize, 700), tb.x + 18, tb.y + tb.h * 0.72, subSize, 700, '#7dd3fc');
+  }
+}
+function specDrawEmptyState(L, now) {
+  const g = L.grid, cx = g.x + g.w / 2, cy = g.y + g.h / 2;
+  ctx.fillStyle = '#0a1020';
+  ctx.fillRect(g.x, g.y, g.w, g.h);
+  const size = Math.max(12, Math.min(22, g.h * 0.06));
+  let msg, sub;
+  if (SPEC.err) { msg = '⚠ ' + SPEC.err; sub = 'Periksa password admin / kode room, lalu muat ulang.'; }
+  else if (!SPEC.connected) { msg = 'Menghubungkan ke room ' + (SPEC.code || '—') + '…'; sub = 'Meminta izin admin untuk menonton live.'; }
+  else if (SPEC.status === 'lobby') { msg = 'Room ' + SPEC.code + ' — menunggu tim join'; sub = 'Bagikan kode ' + SPEC.code + ' ke kelompok. Kamera muncul otomatis.'; }
+  else { msg = 'Room ' + SPEC.code + ' — belum ada tim'; sub = 'Pastikan tim sudah join sebelum host menekan MULAI.'; }
+  const blink = 0.6 + 0.4 * Math.abs(Math.sin(now * 0.003));
+  ctx.beginPath();
+  ctx.arc(cx, cy - size * 2.2, size * 0.75, 0, SPEC_TAU);
+  ctx.fillStyle = SPEC.err ? 'rgba(239,68,68,' + blink + ')' : 'rgba(251,191,36,' + blink + ')';
+  ctx.fill();
+  specText(specFitText(msg, g.w - 40, size, 900), cx, cy - size * 0.4, size, 900, SPEC.err ? '#f87171' : '#e2e8f0', 'center');
+  specText(specFitText(sub, g.w - 40, Math.max(10, size * 0.62), 700), cx, cy + size * 0.9, Math.max(10, size * 0.62), 700, '#8b99ab', 'center');
+}
+function specOptionChip(x, y, maxW, side, data, size) {
+  const has = !!data;
+  const label = (side === 'left' ? '⬅ ' : '➡ ') + (has ? String(data.t || '—') : '—');
+  const mark = has && data.ok ? ' ✓' : has ? ' ✗' : '';
+  const text = label + mark;
+  specSetFont(size, 800);
+  const w = Math.min(maxW, ctx.measureText(text).width + 22);
+  const h = Math.max(20, size * 1.9);
+  specRoundRect(x, y - h / 2, w, h, h / 2);
+  const good = has && data.ok;
+  const bad = has && !data.ok;
+  ctx.fillStyle = good ? 'rgba(34,197,94,0.18)' : bad ? 'rgba(239,68,68,0.16)' : 'rgba(148,163,184,0.12)';
+  ctx.fill();
+  ctx.strokeStyle = good ? 'rgba(74,222,128,0.75)' : bad ? 'rgba(248,113,113,0.7)' : 'rgba(148,163,184,0.35)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  specText(specFitText(text, w - 10, size, 800), x + 10, y, size, 800, good ? '#86efac' : bad ? '#fca5a5' : '#cbd5e1');
+  return w;
+}
+function specDrawInfoBar(L, now) {
+  const info = L.info;
+  specRoundRect(info.x, info.y, info.w, info.h, 12);
+  ctx.fillStyle = 'rgba(15,23,42,0.82)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  const team = specSelectedTeam();
+  if (!team) {
+    specText('Pilih tim di tab atas untuk melihat detail soal & statistik.', info.x + 18, info.y + info.h / 2, Math.max(11, Math.min(16, info.h * 0.24)), 700, '#8b99ab');
+    return;
+  }
+  const online = team.online && (now - team.lastAt) < SPEC_STALE_MS;
+  const nameSize = Math.max(12, Math.min(19, info.h * 0.22));
+  specText(specFitText(team.name, info.w * 0.22, nameSize, 900), info.x + 16, info.y + info.h * 0.24, nameSize, 900, '#fbbf24');
+  const statSize = Math.max(9, Math.min(13, info.h * 0.16));
+  const statTxt = ((team.floor * 100) + 'm · ' + team.score + ' pts · streak x' + team.streak + ' · zoom ' + Math.round((team.zoom || 1) * 100) + '% · ' + (online ? 'LIVE' : 'OFFLINE'));
+  specText(specFitText(statTxt, info.w * 0.27, statSize, 700), info.x + 16, info.y + info.h * 0.52, statSize, 700, online ? '#7dd3fc' : '#f87171');
+  specText('1-9 pilih tim · F fokus · G grid · + / − zoom · R reset · Esc keluar', info.x + 16, info.y + info.h - 12, Math.max(8, Math.min(11, info.h * 0.11)), 600, '#64748b');
+  const qx = info.x + info.w * 0.31;
+  const qMax = Math.max(80, info.w - (qx - info.x) - 22);
+  const snap = team.snap || null;
+  const q = snap && snap.q ? snap.q : null;
+  if (q) {
+    const qSize = Math.max(10, Math.min(16, info.h * 0.19));
+    specText(specFitText((q.e || '❓') + '  ' + (q.t || ''), qMax, qSize, 800), qx, info.y + info.h * 0.26, qSize, 800, '#e2e8f0');
+  } else {
+    specText('Menunggu data soal dari ' + team.name + '…', qx, info.y + info.h * 0.26, Math.max(10, Math.min(13, info.h * 0.17)), 700, '#64748b');
+  }
+  if (snap) {
+    const optSize = Math.max(9, Math.min(13, info.h * 0.16));
+    const chipW = specOptionChip(qx, info.y + info.h * 0.63, qMax * 0.48, 'left', snap.l, optSize);
+    specOptionChip(qx + chipW + 10, info.y + info.h * 0.63, Math.max(60, qMax * 0.48), 'right', snap.r, optSize);
+  }
+}
+
+function specDrawResultOverlay(L) {
+  const r = L.result;
+  if (!r) return;
+  const result = SPEC.result || {};
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // Scrim di bawah top bar: tombol KELUAR tetap terlihat/aktif saat kartu hasil tampil.
+  ctx.fillStyle = 'rgba(2,6,23,0.86)';
+  ctx.fillRect(0, L.topH, W, H - L.topH);
+  specRoundRect(r.x, r.y, r.w, r.h, 18);
+  ctx.fillStyle = '#0d1527';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(251,191,36,0.85)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  const pad = Math.max(16, Math.min(28, r.w * 0.045));
+  const cx = r.x + r.w / 2;
+  const round = result.round || SPEC.round || 1;
+  const kickerSize = Math.max(9, Math.min(13, r.h * 0.022));
+  const trophySize = Math.max(34, Math.min(58, r.h * 0.095));
+  const titleSize = Math.max(16, Math.min(30, r.h * 0.052));
+  const subSize = Math.max(9, Math.min(13, r.h * 0.023));
+  const rowFont = Math.max(9, Math.min(13, r.h * 0.024));
+
+  let y = r.y + pad + kickerSize * 0.5;
+  specText('GAME OVER · RONDE ' + round, cx, y, kickerSize, 900, '#fbbf24', 'center');
+  y += kickerSize * 1.6 + trophySize * 0.55;
+  specText(result.tied ? '🤝' : '🏆', cx, y, trophySize, 900, '#f8fafc', 'center');
+  y += trophySize * 0.62;
+  const winner = result.winner;
+  let title = 'SELESAI';
+  if (result.tied && Array.isArray(result.winners) && result.winners.length > 1) title = 'SERI!';
+  else if (winner && winner.name) title = String(winner.name) + ' MENANG!';
+  specText(specFitText(title, r.w - pad * 2, titleSize, 900), cx, y, titleSize, 900, '#f8fafc', 'center');
+  y += titleSize * 1.1;
+  const reason = result.reason === 'time' ? 'Waktu habis' : result.reason === 'host' ? 'Diakhiri host' : 'Pertandingan selesai';
+  let sub = reason;
+  if (result.tied && Array.isArray(result.winners)) sub += ' · ' + result.winners.map((t) => t.name).join(' · ') + ' berbagi posisi teratas';
+  else if (winner) sub += ' · ' + ((winner.floor || 0) * 100) + ' m · ' + (winner.score || 0) + ' pts';
+  specText(specFitText(sub, r.w - pad * 2, subSize, 700), cx, y, subSize, 700, '#94a3b8', 'center');
+  y += subSize * 2.1;
+
+  const teams = Array.isArray(result.teams) ? result.teams : [];
+  const buttonsTop = r.dismiss ? r.dismiss.y : r.y + r.h - pad;
+  const avail = Math.max(0, buttonsTop - 10 - y);
+  const maxRows = Math.min(teams.length, Math.max(0, Math.floor(avail / Math.max(20, r.h * 0.048))));
+  const rowH = maxRows > 0 ? Math.min(42, Math.max(20, avail / maxRows)) : 0;
+  for (let i = 0; i < maxRows; i++) {
+    const team = teams[i];
+    const rank = Number(team.rank) || i + 1;
+    const ry = y + i * rowH;
+    const rowW = r.w - pad * 2;
+    specRoundRect(r.x + pad, ry, rowW, Math.max(18, rowH - 4), 8);
+    ctx.fillStyle = i === 0 ? 'rgba(251,191,36,0.14)' : 'rgba(148,163,184,0.08)';
+    ctx.fill();
+    ctx.strokeStyle = i === 0 ? 'rgba(251,191,36,0.35)' : 'rgba(148,163,184,0.18)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank + '.';
+    specText(medal, r.x + pad + 13, ry + (rowH - 4) / 2, rowFont, 900, '#fbbf24', 'left');
+    const nameMax = rowW - 150;
+    specText(specFitText(team.name || 'TIM', nameMax, rowFont, 800), r.x + pad + 40, ry + (rowH - 4) / 2, rowFont, 800, '#f8fafc', 'left');
+    specText(((Number(team.floor) || 0) * 100) + ' m · ' + (Number(team.score) || 0) + ' pts', r.x + r.w - pad - 12, ry + (rowH - 4) / 2, rowFont, 900, '#7dd3fc', 'right');
+  }
+  if (!teams.length) {
+    specText('Tidak ada tim pada pertandingan ini.', cx, y + rowFont, rowFont, 700, '#64748b', 'center');
+  }
+  const hov = SPEC.hover || {};
+  specDrawButton(r.dismiss, 'LIHAT KAMERA', false, hov.kind === 'resultDismiss');
+  specDrawButton(r.exit, 'KELUAR', false, hov.kind === 'resultExit');
+}
+
+function specRender(t) {
+  if (!SPEC.active) return;
+  const now = Date.now();
+  const dt = Math.min(160, Math.max(6, now - (SPEC.lastFrameAt || now - 33)));
+  SPEC.lastFrameAt = now;
+  const inst = 1000 / Math.max(1, dt);
+  SPEC.fps = SPEC.fps ? SPEC.fps * 0.9 + inst * 0.1 : inst;
+  if (SPEC.lastDrawAt && now - SPEC.lastDrawAt < SPEC_MIN_FRAME_MS) return;
+  SPEC.lastDrawAt = now;
+
+  const L = specComputeLayout(W, H);
+  SPEC.layout = L;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#060a15');
+  bg.addColorStop(1, '#0d1527');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  specDrawTopBar(L, t, now);
+  specDrawTabs(L, now);
+  if (!SPEC.order.length) {
+    specDrawEmptyState(L, now);
+  } else {
+    specAdvanceViews(dt);
+    for (const p of L.panes) {
+      const team = SPEC.teams.get(p.teamId);
+      if (team) specDrawPane(p, team, t, now);
+    }
+  }
+  if (SPEC.err) {
+    const msg = '⚠ ' + SPEC.err;
+    const size = Math.max(10, Math.min(14, L.H * 0.018));
+    specSetFont(size, 800);
+    const w = Math.min(L.W - L.pad * 2, ctx.measureText(msg).width + 28);
+    const h = size * 2.2;
+    const x = (L.W - w) / 2, y = L.tabH + L.topH + 8;
+    specRoundRect(x, y, w, h, h / 2);
+    ctx.fillStyle = 'rgba(127,29,29,0.92)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(248,113,113,0.8)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    specText(specFitText(msg, w - 20, size, 800), L.W / 2, y + h / 2, size, 800, '#fecaca', 'center');
+  }
+  specDrawInfoBar(L, now);
+  if (SPEC.resultVisible) specDrawResultOverlay(L);
+}
+function vsSpecFrame(t) {
+  specRender(t);
+}
+function vsSpecRenderNow(t) {
+  SPEC.lastDrawAt = 0;
+  specRender(typeof t === 'number' ? t : (typeof performance !== 'undefined' ? performance.now() : 0));
+}
+
+// --- Pesan server -> spectator
+function vsSpecOnMessage(msg) {
+  if (!msg || typeof msg !== 'object') return;
+  const type = msg.type;
+  if (type === 'spectate_ok') {
+    SPEC.connected = true;
+    SPEC.err = '';
+    SPEC.code = msg.code || SPEC.code;
+    SPEC.startedAt = msg.startedAt || null;
+    SPEC.duration = Number(msg.duration) || 0;
+    SPEC.round = Number(msg.round) || SPEC.round || 0;
+    if (msg.room) {
+      specSyncRoom(msg.room);
+      SPEC.status = msg.room.status || SPEC.status;
+    }
+    // Jam yang sama dengan pemain: `remaining`/`remainingMs` dari server.
+    specSyncDeadline(msg.remaining, SPEC.duration, msg.remainingMs);
+    // Admin membuka Tonton Live setelah pertandingan selesai: tampilkan hasil
+    // ronde terakhir + pemenang, bukan layar lobby kosong.
+    if (msg.lastResult && (!msg.room || msg.room.status !== 'playing')) {
+      specShowResult(msg.lastResult);
+    } else {
+      specHideResult();
+    }
+    if (!SPEC.selectedId && SPEC.order.length) SPEC.selectedId = SPEC.order[0];
+    return;
+  }
+  if (type === 'player_state') {
+    const team = specEnsureTeam(msg.teamId, null);
+    if (team) specApplySnapshot(team, msg.s);
+    return;
+  }
+  if (type === 'team_offline') {
+    const team = SPEC.teams.get(msg.teamId);
+    if (team) team.online = false;
+    return;
+  }
+  if (type === 'room_update') {
+    if (msg.room) specSyncRoom(msg.room);
+    return;
+  }
+  if (type === 'leaderboard') {
+    if (Array.isArray(msg.teams)) {
+      for (const info of msg.teams) {
+        const team = SPEC.teams.get(info.id);
+        if (!team) continue;
+        if (typeof info.score === 'number' && isFinite(info.score)) team.score = info.score | 0;
+        if (typeof info.floor === 'number' && isFinite(info.floor)) team.floor = info.floor | 0;
+        if (typeof info.streak === 'number' && isFinite(info.streak)) team.streak = info.streak | 0;
+      }
+    }
+    return;
+  }
+  if (type === 'game_start') {
+    specHideResult();
+    specResetRoundTeams();
+    SPEC.round = Number(msg.round) || SPEC.round || 0;
+    SPEC.status = 'playing';
+    SPEC.startedAt = msg.serverTime || Date.now();
+    if (Number(msg.duration)) SPEC.duration = Number(msg.duration);
+    specSyncDeadline(msg.remaining, SPEC.duration, msg.remainingMs);
+    return;
+  }
+  if (type === 'game_end') {
+    SPEC.deadlineAt = 0;
+    SPEC.status = 'ended';
+    let result = null;
+    if (msg.winner || msg.winners || msg.tied || Array.isArray(msg.teams)) {
+      result = {
+        reason: msg.reason || '',
+        endedAt: msg.endedAt || Date.now(),
+        round: msg.round || SPEC.round || 0,
+        winner: msg.winner || null,
+        tied: !!msg.tied,
+        winners: Array.isArray(msg.winners) ? msg.winners : [],
+        teams: Array.isArray(msg.teams) ? msg.teams : [],
+      };
+    }
+    if (!specShowResult(result)) specHideResult();
+    return;
+  }
+  if (type === 'room_deleted') {
+    SPEC.err = (msg && msg.message) || 'Room dihapus oleh admin';
+    SPEC.connected = false;
+    SPEC.status = 'ended';
+    SPEC.resultVisible = false;
+    SPEC.result = null;
+    SPEC.deadlineAt = 0;
+    SPEC.teams.clear();
+    SPEC.order.length = 0;
+    SPEC.selectedId = null;
+    return;
+  }
+  if (type === 'error') {
+    SPEC.err = msg.message || 'Gagal menonton room';
+    return;
+  }
+}
+
+// --- Kontrol spectator (pointer, wheel, keyboard)
+function specOnPointerDown(e) {
+  if (!SPEC.active) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX || 0) - rect.left;
+  const y = (e.clientY || 0) - rect.top;
+  const hit = specHitTest(x, y);
+  if (!hit) return;
+  if (hit.kind === 'resultDismiss') { SPEC.resultVisible = false; return; }
+  if (hit.kind === 'resultExit') { vsSpecExit(); return; }
+  if (hit.kind === 'exit') { vsSpecExit(); return; }
+  if (hit.kind === 'mode') { specToggleFocus(); return; }
+  if (hit.kind === 'tab') { specSelect(hit.teamId); SPEC.focus = true; return; }
+  if (hit.kind === 'pane') { specSelect(hit.teamId); return; }
+  if (hit.kind === 'zoomIn') { specSelect(hit.teamId); specZoomBy(hit.teamId, 0.2); return; }
+  if (hit.kind === 'zoomOut') { specSelect(hit.teamId); specZoomBy(hit.teamId, -0.2); return; }
+  if (hit.kind === 'zoomReset') { specSelect(hit.teamId); specSetZoom(hit.teamId, 1); return; }
+}
+function specOnPointerMove(e) {
+  if (!SPEC.active) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX || 0) - rect.left;
+  const y = (e.clientY || 0) - rect.top;
+  const hit = specHitTest(x, y);
+  SPEC.hover = hit;
+  canvas.style.cursor = hit ? (hit.kind === 'pane' ? 'default' : 'pointer') : 'default';
+}
+function specOnWheel(e) {
+  if (!SPEC.active) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX || 0) - rect.left;
+  const y = (e.clientY || 0) - rect.top;
+  const hit = specHitTest(x, y);
+  if (!hit || !hit.teamId) return;
+  if (typeof e.preventDefault === 'function') e.preventDefault();
+  specSelect(hit.teamId);
+  const dir = (e.deltaY || 0) > 0 ? -0.1 : 0.1;
+  specZoomBy(hit.teamId, dir);
+}
+function specOnKeyDown(e) {
+  if (!SPEC.active) return;
+  const key = e.key || '';
+  if (key === 'Escape') { if (e.preventDefault) e.preventDefault(); vsSpecExit(); return; }
+  if (key === 'f' || key === 'F') { if (e.preventDefault) e.preventDefault(); specToggleFocus(); return; }
+  if (key === 'g' || key === 'G') { if (e.preventDefault) e.preventDefault(); SPEC.focus = false; return; }
+  if (key === '+' || key === '=') { if (e.preventDefault) e.preventDefault(); specZoomBy(SPEC.selectedId, 0.2); return; }
+  if (key === '-' || key === '_') { if (e.preventDefault) e.preventDefault(); specZoomBy(SPEC.selectedId, -0.2); return; }
+  if (key === 'r' || key === 'R') { if (e.preventDefault) e.preventDefault(); specSetZoom(SPEC.selectedId, 1); return; }
+  if (/^[1-9]$/.test(key)) {
+    const team = SPEC.order[Number(key) - 1];
+    if (team) { if (e.preventDefault) e.preventDefault(); specSelect(team); SPEC.focus = true; }
+    return;
+  }
+  if (key === '0' && SPEC.order.length >= 10) {
+    if (e.preventDefault) e.preventDefault();
+    specSelect(SPEC.order[9]);
+    SPEC.focus = true;
+  }
+}
+
+// --- Masuk / keluar mode spectator
+function specSendSpectate() {
+  if (!SPEC.active) return;
+  if (!VS.ws || VS.ws.readyState !== 1) return;
+  if (!SPEC.code) return;
+  let pass = SPEC.pass || specStoredPass();
+  if (!pass && typeof window.prompt === 'function') {
+    try { pass = String(window.prompt('Password admin untuk menonton live:', '') || ''); } catch (e) { pass = ''; }
+  }
+  SPEC.pass = pass || '';
+  specStorePass(SPEC.pass);
+  try { VS.ws.send(JSON.stringify({ type: 'spectate', code: SPEC.code, adminPassword: SPEC.pass })); } catch (e) {}
+}
+function vsSpecStart(code, pass) {
+  if (SPEC.active) return;
+  SPEC.active = true;
+  SPEC.code = String(code || '').trim().toUpperCase();
+  SPEC.pass = pass != null ? String(pass) : specStoredPass();
+  SPEC.err = '';
+  SPEC.lastFrameAt = 0;
+  SPEC.lastDrawAt = 0;
+  document.body.classList.add('spectate-mode');
+  window.__spectator = { frame: vsSpecFrame };
+  const mainModal = document.getElementById('modal');
+  if (mainModal) mainModal.style.display = 'none';
+  const vsModal = document.getElementById('vs-modal');
+  if (vsModal) vsModal.style.display = 'none';
+  canvas.addEventListener('pointerdown', specOnPointerDown);
+  canvas.addEventListener('pointermove', specOnPointerMove);
+  canvas.addEventListener('wheel', specOnWheel, { passive: false });
+  window.addEventListener('keydown', specOnKeyDown);
+  vsConnect();
+  if (VS.ws && VS.ws.readyState === 1) specSendSpectate();
+  else setTimeout(specSendSpectate, 600);
+  return true;
+}
+function vsSpecExit() {
+  if (!SPEC.active) return;
+  SPEC.active = false;
+  window.__spectator = null;
+  document.body.classList.remove('spectate-mode');
+  try { if (VS.ws && VS.ws.readyState === 1) VS.ws.send(JSON.stringify({ type: 'spectate_leave' })); } catch (e) {}
+  canvas.removeEventListener('pointerdown', specOnPointerDown);
+  canvas.removeEventListener('pointermove', specOnPointerMove);
+  canvas.removeEventListener('wheel', specOnWheel);
+  window.removeEventListener('keydown', specOnKeyDown);
+  canvas.style.cursor = 'default';
+  let inFrame = false;
+  try { inFrame = !!(window.parent && window.parent !== window); } catch (e) { inFrame = false; }
+  if (inFrame) {
+    try { window.parent.postMessage({ type: 'sev7en-spec-exit' }, location.origin); } catch (e) {}
+    return;
+  }
+  try { location.href = './'; } catch (e) {}
+}
+function vsSpecMaybeStartFromUrl() {
+  let params = null;
+  try { params = new URLSearchParams(location.search || ''); } catch (e) { params = null; }
+  if (!params) return false;
+  const flag = String(params.get('spectate') || '').toLowerCase();
+  const wants = flag === '1' || flag === 'true' || flag === 'yes' || String(location.hash || '').indexOf('spectate') >= 0;
+  if (!wants) return false;
+  const code = String(params.get('code') || '').trim().toUpperCase();
+  if (!code) return false;
+  const start = function () { vsSpecStart(code); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else setTimeout(start, 300);
+  return true;
+}
+function vsSpecView() {
+  return {
+    active: SPEC.active,
+    connected: SPEC.connected,
+    code: SPEC.code,
+    status: SPEC.status,
+    round: SPEC.round,
+    resultVisible: SPEC.resultVisible,
+    result: SPEC.result ? {
+      reason: SPEC.result.reason,
+      round: SPEC.result.round,
+      winner: SPEC.result.winner,
+      tied: SPEC.result.tied,
+      winners: SPEC.result.winners,
+      teams: SPEC.result.teams,
+    } : null,
+    selectedId: SPEC.selectedId,
+    focus: SPEC.focus,
+    err: SPEC.err,
+    teams: SPEC.order.map(function (id) {
+      const team = SPEC.teams.get(id);
+      return {
+        id: team.id, name: team.name, score: team.score, floor: team.floor,
+        streak: team.streak, online: team.online, zoom: team.zoom,
+        hasData: !!team.snap, lastAt: team.lastAt,
+      };
+    }),
+    paneCount: SPEC.layout ? SPEC.layout.panes.length : 0,
+  };
+}
+
+// Hentikan telemetri + jam pertandingan saat permainan berakhir / kembali ke menu.
+// Di mode VS, timer habis tidak boleh membuka modal solo: tampilkan layar hasil
+// (sementara) dan tunggu `game_end` resmi dari server berisi pemenang.
+(function () {
+  const _origEndGame = endGame;
+  endGame = function () {
+    vsStopTelemetry();
+    vsStopMatchClock();
+    if (VS.enabled && !SPEC.active) {
+      if (VS.matchOver) return;
+      vsLocalTimeUp();
+      return;
+    }
+    return _origEndGame.apply(this, arguments);
+  };
+  if (typeof window.openMenu === 'function') {
+    const _origOpenMenu = window.openMenu;
+    window.openMenu = function () {
+      vsStopTelemetry();
+      vsStopMatchClock();
+      return _origOpenMenu.apply(this, arguments);
+    };
+  }
+})();
+
+// Aktifkan spectator bila URL memuat ?code=XXXXXX&spectate=1
+vsSpecMaybeStartFromUrl();
+</script>
+<!-- @/vs-only -->
+
+<!-- @vs-only -->
+<script>
+// Robust auto-join: #join or ?code=XXXXXX -> buka lobby input kode (bukan langsung main)
+(function(){
+  function tryOpen(){
+    const params=new URLSearchParams(location.search);
+    // Halaman penonton admin: jangan buka lobby join.
+    if(params.get('spectate')) return;
+    const codeFromQuery=params.get('code');
+    const teamFromQuery=params.get('team');
+    const wantsJoin=location.hash.indexOf('join')>=0 || !!codeFromQuery;
+    if(!wantsJoin) return;
+    if(typeof vsOpenJoin==='function'){
+      vsOpenJoin();
+      if(codeFromQuery){
+        const el=document.getElementById('vs-join-code');
+        if(el) el.value=codeFromQuery.toUpperCase();
+      }
+      if(teamFromQuery){
+        const en=document.getElementById('vs-join-name');
+        if(en) en.value=teamFromQuery;
+        // kalau dari landing (code+team lengkap) auto-join biar langsung waiting room tanpa klik lagi
+        setTimeout(()=>{ if(typeof vsJoinRoom==='function'){ try{ vsJoinRoom(); }catch(e){} } }, 500);
+      }
+    } else {
+      setTimeout(tryOpen, 100);
+    }
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded', tryOpen);
+  } else {
+    setTimeout(tryOpen, 200);
+  }
+  window.addEventListener('hashchange',()=>{
+    if(location.hash.indexOf('join')>=0 && typeof vsOpenJoin==='function') vsOpenJoin();
+  });
+})();
+</script>
+<!-- @/vs-only -->
+</body>
+</html>
