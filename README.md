@@ -49,6 +49,8 @@ sev7en/
 │   ├── config.js               # PORT & ADMIN_PASSWORD dari environment
 │   └── server.bun.test.js      # Test integrasi Bun (21 test)
 ├── docs/                       # Dokumentasi rinci (lihat bagian akhir)
+├── GAME_07_EnglishStarJump/    # Paket submission tugas akhir (dossier, screenshot, data, foto)
+├── .nojekyll                   # Agar GitHub Pages menyajikan aset statis apa adanya
 ├── tests/                      # Unit test Node (node:test)
 ├── Dockerfile / docker-compose.yml
 └── BUN.md / DOCKER.md
@@ -59,6 +61,9 @@ sev7en/
 ## Cara menjalankan
 
 ### Opsi A — Bun (disarankan, satu proses)
+
+Mode solo juga tersaji di **GitHub Pages**: https://agungpajar.github.io/sev7en/ (tanpa server;
+mode mabar tetap perlu server lokal/VPS).
 
 Prasyarat: [Bun](https://bun.sh) 1.1+ (`bun --version`).
 
