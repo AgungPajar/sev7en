@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sev7en Club · Star-Pou Sky Climber</title>
+<title>Sev7en Club · English Star Jump</title>
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--amber:#fbbf24;--blue:#3b82f6;--sky:#38bdf8;--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -39,9 +39,9 @@ h1{font-size:30px;font-weight:900;letter-spacing:-.5px;margin:10px 0 4px;backgro
 <div class="wrap">
   <div class="logo">⭐🚀</div>
   <h1>SEV7EN CLUB</h1>
-  <p class="sub">Star-Pou Sky Climber — naikin bintang ke luar angkasa!</p>
+  <p class="sub">English Star Jump — naikin bintang ke luar angkasa!</p>
 
-  <div class="card" onclick="location='/game.html'">
+  <div class="card" onclick="location='./game.html'">
     <div class="ic ic-solo">🎮</div>
     <div><b>Main Sendiri</b><small>Latihan solo naik tangga. Pilih tema & durasi.</small></div>
   </div>
@@ -51,7 +51,7 @@ h1{font-size:30px;font-weight:900;letter-spacing:-.5px;margin:10px 0 4px;backgro
     <div><b>Gabung Room (Mabar)</b><small>Masuk pakai kode 6 huruf dari admin. 1 laptop = 1 tim.</small></div>
   </div>
 
-  <div class="card" onclick="location='/admin/'">
+  <div class="card" onclick="location='./admin/'">
     <div class="ic ic-admin">🛡️</div>
     <div><b>Panel Admin</b><small>Buat room, kelola soal, pantau leaderboard live.</small></div>
   </div>
@@ -91,7 +91,7 @@ function doJoin(){
   if(!code || !name){ err.textContent='Kode & nama tim wajib'; err.style.display='block'; return; }
   if(code.length!==6){ err.textContent='Kode harus 6 huruf'; err.style.display='block'; return; }
   // bawa ke game.html waiting room
-  location.href='/game.html?code='+encodeURIComponent(code)+'&team='+encodeURIComponent(name)+'#join';
+  location.href='./game.html?code='+encodeURIComponent(code)+'&team='+encodeURIComponent(name)+'#join';
 }
 // auto open kalau landing diakses dengan ?code=xxx atau #join
 (function(){
