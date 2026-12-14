@@ -1,0 +1,210 @@
+{
+  "items": [
+    {
+      "n": 26,
+      "type": "mcq",
+      "level": "easy",
+      "q": "We put a cup on the ___.",
+      "correct": "table",
+      "wrong": ["carpet"]
+    },
+    {
+      "n": 27,
+      "type": "yesno",
+      "level": "easy",
+      "q": "Is there a carpet in the living room?",
+      "correct": "Yes, there is.",
+      "wrong": ["Yes, it is."]
+    },
+    {
+      "n": 28,
+      "type": "mcq",
+      "level": "easy",
+      "q": "How many windows ___ there?",
+      "correct": "are",
+      "wrong": ["is"],
+      "explain": "Banyak jendela, jadi memakai 'are'."
+    },
+    {
+      "n": 29,
+      "type": "trivia",
+      "level": "easy",
+      "q": "How many letters are in the word 'chair'?",
+      "correct": "Five",
+      "wrong": ["Four"]
+    },
+    {
+      "n": 30,
+      "type": "yesno",
+      "level": "easy",
+      "q": "Does a lamp give light?",
+      "correct": "Yes, it does.",
+      "wrong": ["Yes, it is."]
+    },
+    {
+      "n": 31,
+      "type": "mcq",
+      "level": "easy",
+      "q": "The television ___ in the living room.",
+      "correct": "is",
+      "wrong": ["are"]
+    },
+    {
+      "n": 32,
+      "type": "trivia",
+      "level": "easy",
+      "q": "We look out of the ___ to see the garden.",
+      "correct": "window",
+      "wrong": ["picture"]
+    },
+    {
+      "n": 33,
+      "type": "mcq",
+      "level": "easy",
+      "q": "There are three ___ on the wall.",
+      "correct": "pictures",
+      "wrong": ["picture"]
+    },
+    {
+      "n": 34,
+      "type": "yesno",
+      "level": "easy",
+      "q": "Can we sit on a chair?",
+      "correct": "Yes, we can.",
+      "wrong": ["Yes, we do."]
+    },
+    {
+      "n": 35,
+      "type": "mcq",
+      "level": "easy",
+      "q": "The windows ___ big.",
+      "correct": "are",
+      "wrong": ["is"]
+    },
+    {
+      "n": 36,
+      "type": "trivia",
+      "level": "easy",
+      "q": "A living room is a room in a ___.",
+      "correct": "house",
+      "wrong": ["school"]
+    },
+    {
+      "n": 37,
+      "type": "yesno",
+      "level": "easy",
+      "q": "Do curtains cover the window?",
+      "correct": "Yes, they do.",
+      "wrong": ["Yes, there are."]
+    },
+    {
+      "n": 38,
+      "type": "mcq",
+      "level": "medium",
+      "q": "___ is the window? It is near the door.",
+      "correct": "Where",
+      "wrong": ["How many"],
+      "explain": "Pertanyaan tempat memakai 'Where'."
+    },
+    {
+      "n": 39,
+      "type": "yesno",
+      "level": "medium",
+      "q": "Are the chairs around the table?",
+      "correct": "Yes, they are.",
+      "wrong": ["Yes, there are."]
+    },
+    {
+      "n": 40,
+      "type": "mcq",
+      "level": "medium",
+      "q": "There is a sofa, a table, ___ four chairs in the living room.",
+      "correct": "and",
+      "wrong": ["but"],
+      "explain": "Untuk menambahkan benda, kita memakai 'and'."
+    },
+    {
+      "n": 41,
+      "type": "trivia",
+      "level": "medium",
+      "q": "Which one is usually on the floor in a living room?",
+      "correct": "A carpet",
+      "wrong": ["A picture"]
+    },
+    {
+      "n": 42,
+      "type": "mcq",
+      "level": "medium",
+      "q": "How many pictures are there? There is ___ picture.",
+      "correct": "one",
+      "wrong": ["two"]
+    },
+    {
+      "n": 43,
+      "type": "yesno",
+      "level": "medium",
+      "q": "Is there a bed in the living room?",
+      "correct": "No, there isn't.",
+      "wrong": ["No, there aren't."]
+    },
+    {
+      "n": 44,
+      "type": "mcq",
+      "level": "medium",
+      "q": "There is ___ old television in the corner.",
+      "correct": "an",
+      "wrong": ["a"],
+      "explain": "Kata 'old' dimulai dengan bunyi vokal, jadi memakai 'an'."
+    },
+    {
+      "n": 45,
+      "type": "yesno",
+      "level": "medium",
+      "q": "Do you sit on a sofa with your family?",
+      "correct": "Yes, we do.",
+      "wrong": ["Yes, we are."]
+    },
+    {
+      "n": 46,
+      "type": "mcq",
+      "level": "medium",
+      "q": "There ___ a table and two chairs in the room.",
+      "correct": "is",
+      "wrong": ["are"],
+      "explain": "Benda pertama tunggal (a table), jadi memakai 'There is'."
+    },
+    {
+      "n": 47,
+      "type": "trivia",
+      "level": "medium",
+      "q": "Which one is made of glass?",
+      "correct": "A window",
+      "wrong": ["A sofa"]
+    },
+    {
+      "n": 48,
+      "type": "mcq",
+      "level": "medium",
+      "q": "Where ___ the chairs?",
+      "correct": "are",
+      "wrong": ["is"]
+    },
+    {
+      "n": 49,
+      "type": "yesno",
+      "level": "medium",
+      "q": "Are there many things in a living room?",
+      "correct": "Yes, there are.",
+      "wrong": ["Yes, there is."]
+    },
+    {
+      "n": 50,
+      "type": "mcq",
+      "level": "medium",
+      "q": "My living room ___ a big sofa.",
+      "correct": "has",
+      "wrong": ["have"],
+      "explain": "Subjek 'My living room' tunggal, jadi memakai 'has'."
+    }
+  ]
+}

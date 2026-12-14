@@ -1,0 +1,211 @@
+{
+  "items": [
+    {
+      "n": 1,
+      "type": "mcq",
+      "level": "easy",
+      "q": "We sit on a ___ in the living room.",
+      "correct": "sofa",
+      "wrong": ["lamp"]
+    },
+    {
+      "n": 2,
+      "type": "yesno",
+      "level": "easy",
+      "q": "Is there a lamp on the table?",
+      "correct": "Yes, there is.",
+      "wrong": ["Yes, it is."]
+    },
+    {
+      "n": 3,
+      "type": "mcq",
+      "level": "easy",
+      "q": "The ___ is on the table. It gives light.",
+      "correct": "lamp",
+      "wrong": ["carpet"]
+    },
+    {
+      "n": 4,
+      "type": "trivia",
+      "level": "easy",
+      "q": "It is soft and it is on the floor. What is it?",
+      "correct": "A carpet",
+      "wrong": ["A window"],
+      "explain": "Karpet itu lembut dan ada di lantai."
+    },
+    {
+      "n": 5,
+      "type": "mcq",
+      "level": "easy",
+      "q": "We open the ___ to let in fresh air.",
+      "correct": "window",
+      "wrong": ["sofa"]
+    },
+    {
+      "n": 6,
+      "type": "yesno",
+      "level": "easy",
+      "q": "Is a sofa soft?",
+      "correct": "Yes, it is.",
+      "wrong": ["Yes, there is."]
+    },
+    {
+      "n": 7,
+      "type": "mcq",
+      "level": "easy",
+      "q": "There is a long ___ on the window.",
+      "correct": "curtain",
+      "wrong": ["table"]
+    },
+    {
+      "n": 8,
+      "type": "trivia",
+      "level": "easy",
+      "q": "We watch cartoons on it. What is it?",
+      "correct": "A television",
+      "wrong": ["A carpet"],
+      "explain": "Kita menonton televisi di ruang tamu."
+    },
+    {
+      "n": 9,
+      "type": "mcq",
+      "level": "easy",
+      "q": "The chairs ___ in the living room.",
+      "correct": "are",
+      "wrong": ["is"]
+    },
+    {
+      "n": 10,
+      "type": "yesno",
+      "level": "easy",
+      "q": "Are there two windows in the room?",
+      "correct": "Yes, there are.",
+      "wrong": ["Yes, they do."]
+    },
+    {
+      "n": 11,
+      "type": "mcq",
+      "level": "easy",
+      "q": "There ___ a picture on the wall.",
+      "correct": "is",
+      "wrong": ["are"]
+    },
+    {
+      "n": 12,
+      "type": "trivia",
+      "level": "easy",
+      "q": "How many legs does a usual chair have?",
+      "correct": "Four",
+      "wrong": ["Two"]
+    },
+    {
+      "n": 13,
+      "type": "mcq",
+      "level": "medium",
+      "q": "___ many chairs are there?",
+      "correct": "How",
+      "wrong": ["What"],
+      "explain": "Pertanyaan jumlah memakai 'How many'."
+    },
+    {
+      "n": 14,
+      "type": "yesno",
+      "level": "medium",
+      "q": "Are there curtains in the living room?",
+      "correct": "Yes, there are.",
+      "wrong": ["Yes, there is."]
+    },
+    {
+      "n": 15,
+      "type": "mcq",
+      "level": "medium",
+      "q": "The lamp is ___ the table.",
+      "correct": "on",
+      "wrong": ["in"],
+      "explain": "Lampu berada di atas meja, jadi memakai 'on'."
+    },
+    {
+      "n": 16,
+      "type": "yesno",
+      "level": "medium",
+      "q": "Do we watch television in the living room?",
+      "correct": "Yes, we do.",
+      "wrong": ["Yes, we are."]
+    },
+    {
+      "n": 17,
+      "type": "trivia",
+      "level": "medium",
+      "q": "Which one is furniture?",
+      "correct": "A sofa",
+      "wrong": ["A window"],
+      "explain": "Sofa adalah perabot (furniture). Jendela bukan perabot."
+    },
+    {
+      "n": 18,
+      "type": "mcq",
+      "level": "medium",
+      "q": "There are two ___ in the living room.",
+      "correct": "sofas",
+      "wrong": ["sofa"]
+    },
+    {
+      "n": 19,
+      "type": "yesno",
+      "level": "medium",
+      "q": "Is the curtain blue?",
+      "correct": "Yes, it is.",
+      "wrong": ["Yes, there is."]
+    },
+    {
+      "n": 20,
+      "type": "trivia",
+      "level": "medium",
+      "q": "What do we call the room where we watch television with our family?",
+      "correct": "The living room",
+      "wrong": ["The kitchen"],
+      "explain": "Ruang tamu dalam Bahasa Inggris adalah 'living room'."
+    },
+    {
+      "n": 21,
+      "type": "mcq",
+      "level": "medium",
+      "q": "The ___ are on the window. They are yellow.",
+      "correct": "curtains",
+      "wrong": ["curtain"]
+    },
+    {
+      "n": 22,
+      "type": "yesno",
+      "level": "medium",
+      "q": "Is the carpet soft?",
+      "correct": "Yes, it is.",
+      "wrong": ["Yes, there is."]
+    },
+    {
+      "n": 23,
+      "type": "mcq",
+      "level": "medium",
+      "q": "There is a big ___ on the wall. We look at it.",
+      "correct": "picture",
+      "wrong": ["carpet"]
+    },
+    {
+      "n": 24,
+      "type": "trivia",
+      "level": "medium",
+      "q": "Which one gives light?",
+      "correct": "A lamp",
+      "wrong": ["A carpet"]
+    },
+    {
+      "n": 25,
+      "type": "mcq",
+      "level": "medium",
+      "q": "How many sofas are there? There ___ one sofa.",
+      "correct": "is",
+      "wrong": ["are"],
+      "explain": "Satu benda memakai 'There is'."
+    }
+  ]
+}

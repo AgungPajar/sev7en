@@ -1,0 +1,197 @@
+{
+  "objectives": [
+    "Mengenali nama benda di ruang tamu dalam Bahasa Inggris.",
+    "Bertanya dan menjawab tentang benda dengan pola 'What is this?' dan 'What are these?'.",
+    "Menyebutkan jumlah benda dengan pola 'How many ... are there?'.",
+    "Menjelaskan letak benda dengan kata in, on, under, near, dan around."
+  ],
+  "flow": [
+    {
+      "start": 0,
+      "end": 2,
+      "activity": "Sapaan dan pemanasan. Guru menunjuk benda di kelas dan bertanya, 'What is this?' Siswa menjawab bersama."
+    },
+    {
+      "start": 2,
+      "end": 6,
+      "activity": "Guru memperkenalkan kosakata ruang tamu dengan gambar atau benda nyata. Siswa mendengarkan dan mengulang setiap kata."
+    },
+    {
+      "start": 6,
+      "end": 9,
+      "activity": "Guru menjelaskan pola 'What is this? It is a ...' dan 'What are these? They are ...' dengan contoh di papan tulis."
+    },
+    {
+      "start": 9,
+      "end": 12,
+      "activity": "Latihan berpasangan. Siswa bertanya dan menjawab tentang jumlah dan letak benda di ruang tamu."
+    },
+    {
+      "start": 12,
+      "end": 15,
+      "activity": "Guru menyampaikan poin penting untuk kuis dan memberi satu contoh soal. Siswa menjawab bersama."
+    }
+  ],
+  "patterns": [
+    "What is this?  →  It is a sofa.",
+    "What are these?  →  They are chairs.",
+    "How many chairs are there?  →  There are four chairs.",
+    "There is a lamp on the table.",
+    "There are two windows in the living room.",
+    "Where is the carpet?  →  It is under the table."
+  ],
+  "sections": [
+    {
+      "heading": "Benda-benda di Ruang Tamu",
+      "paragraphs": [
+        "Ruang tamu atau living room adalah ruang di rumah tempat kita duduk bersama keluarga.",
+        "Di ruang tamu ada banyak benda. Kita bisa melihat sofa, table, chair, lamp, carpet, window, picture, television, dan curtain.",
+        "Kita menyebut benda-benda itu dengan kalimat pendek dalam Bahasa Inggris."
+      ],
+      "examples": [
+        {
+          "en": "This is a living room.",
+          "id": "Ini adalah ruang tamu."
+        },
+        {
+          "en": "There is a sofa in the living room.",
+          "id": "Ada sofa di ruang tamu."
+        },
+        {
+          "en": "The television is in the living room.",
+          "id": "Televisi ada di ruang tamu."
+        }
+      ]
+    },
+    {
+      "heading": "Menanyakan Benda: What Is This? dan What Are These?",
+      "paragraphs": [
+        "Gunakan 'What is this?' untuk menanyakan satu benda.",
+        "Jawab dengan 'It is a ...' atau 'This is a ...'.",
+        "Gunakan 'What are these?' untuk menanyakan banyak benda. Jawab dengan 'They are ...'.",
+        "Perhatikan kata 'a' untuk satu benda dan akhiran -s untuk banyak benda."
+      ],
+      "examples": [
+        {
+          "en": "What is this? — It is a sofa.",
+          "id": "Benda apa ini? — Ini sofa."
+        },
+        {
+          "en": "What is this? — It is a lamp.",
+          "id": "Benda apa ini? — Ini lampu."
+        },
+        {
+          "en": "What are these? — They are chairs.",
+          "id": "Benda apa ini? — Ini kursi-kursi."
+        },
+        {
+          "en": "What are these? — They are pictures.",
+          "id": "Benda apa ini? — Ini gambar-gambar."
+        }
+      ]
+    },
+    {
+      "heading": "Menyebut Jumlah: How Many ... Are There?",
+      "paragraphs": [
+        "Gunakan 'How many ... are there?' untuk menanyakan jumlah benda.",
+        "Jawab dengan 'There is ...' untuk satu benda.",
+        "Jawab dengan 'There are ...' untuk banyak benda.",
+        "Kita juga bisa menjawab dengan angkanya saja, misalnya 'Four.'"
+      ],
+      "examples": [
+        {
+          "en": "How many chairs are there? — There are four chairs.",
+          "id": "Ada berapa kursi? — Ada empat kursi."
+        },
+        {
+          "en": "There is a table in the living room.",
+          "id": "Ada satu meja di ruang tamu."
+        },
+        {
+          "en": "There are two windows in the living room.",
+          "id": "Ada dua jendela di ruang tamu."
+        },
+        {
+          "en": "How many televisions are there? — There is one television.",
+          "id": "Ada berapa televisi? — Ada satu televisi."
+        }
+      ]
+    },
+    {
+      "heading": "Menyebut Letak Benda",
+      "paragraphs": [
+        "Kita memakai kata in (di dalam), on (di atas), under (di bawah), near (di dekat), dan around (di sekeliling).",
+        "Contoh: 'The picture is on the wall.' artinya gambar ada di dinding.",
+        "Kita juga bisa bertanya: 'Where is the carpet?'"
+      ],
+      "examples": [
+        {
+          "en": "The picture is on the wall.",
+          "id": "Gambarnya ada di dinding."
+        },
+        {
+          "en": "The carpet is under the table.",
+          "id": "Karpetnya ada di bawah meja."
+        },
+        {
+          "en": "The sofa is near the window.",
+          "id": "Sofanya ada di dekat jendela."
+        },
+        {
+          "en": "The chairs are around the table.",
+          "id": "Kursi-kursinya ada di sekeliling meja."
+        }
+      ]
+    }
+  ],
+  "vocab": [
+    {
+      "word": "sofa",
+      "meaning": "sofa",
+      "example": "The sofa is soft."
+    },
+    {
+      "word": "table",
+      "meaning": "meja",
+      "example": "There is a table in the living room."
+    },
+    {
+      "word": "chair",
+      "meaning": "kursi",
+      "example": "There are four chairs."
+    },
+    {
+      "word": "lamp",
+      "meaning": "lampu",
+      "example": "The lamp is on the table."
+    },
+    {
+      "word": "carpet",
+      "meaning": "karpet",
+      "example": "The carpet is on the floor."
+    },
+    {
+      "word": "curtain",
+      "meaning": "tirai",
+      "example": "The curtain is on the window."
+    },
+    {
+      "word": "picture",
+      "meaning": "gambar",
+      "example": "The picture is on the wall."
+    },
+    {
+      "word": "television",
+      "meaning": "televisi",
+      "example": "We watch television in the living room."
+    }
+  ],
+  "key_points": [
+    "'What is this?' untuk satu benda. Jawab: 'It is a sofa.'",
+    "'What are these?' untuk banyak benda. Jawab: 'They are chairs.'",
+    "'How many ... are there?' untuk menanyakan jumlah benda.",
+    "'There is' untuk satu benda. 'There are' untuk banyak benda.",
+    "Kata letak: in (di dalam), on (di atas), under (di bawah), near (di dekat).",
+    "Jangan lupa kata 'a' untuk satu benda: a sofa, a lamp, a table."
+  ]
+}

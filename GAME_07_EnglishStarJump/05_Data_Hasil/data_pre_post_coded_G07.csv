@@ -1,0 +1,20 @@
+﻿No,Student_Code,Kelas,Pre_Test,Post_Test,Gain,Kategori,Catatan
+1,G07-S01,3,0,20,20,Meningkat,"Pre-test 0; salah satu dari dua siswa pre-test 0 (1 siswa tercatat terlambat, kode tidak dapat dipastikan)."
+2,G07-S02,3,20,50,30,Meningkat,—
+3,G07-S03,3,100,100,0,Tetap,Pre-test dan post-test 100 (ceiling); gain 0.
+4,G07-S04,3,40,30,-10,Menurun,—
+5,G07-S05,3,60,20,-40,Menurun,Penurunan besar (-40).
+6,G07-S06,3,0,15,15,Meningkat,"Pre-test 0; salah satu dari dua siswa pre-test 0 (1 siswa tercatat terlambat, kode tidak dapat dipastikan)."
+7,G07-S07,3,80,60,-20,Menurun,—
+8,G07-S08,3,80,90,10,Meningkat,—
+9,G07-S09,3,60,15,-45,Menurun,Penurunan terbesar (-45).
+10,G07-S10,4,100,80,-20,Menurun,Pre-test 100 (ceiling); post-test turun ke 80.
+11,G07-S11,4,80,80,0,Tetap,Skor pre-test dan post-test sama (80); gain 0.
+12,G07-S12,4,40,30,-10,Menurun,—
+13,G07-S13,4,20,70,50,Meningkat,Kenaikan besar (+50).
+14,G07-S14,4,50,80,30,Meningkat,—
+15,G07-S15,4,50,80,30,Meningkat,—
+16,G07-S16,4,80,50,-30,Menurun,—
+17,G07-S17,4,40,70,30,Meningkat,—
+18,G07-S18,4,40,70,30,Meningkat,—
+19,G07-S19,4,20,80,60,Meningkat,Kenaikan terbesar (+60).

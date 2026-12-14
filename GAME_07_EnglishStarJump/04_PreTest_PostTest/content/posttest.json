@@ -1,0 +1,46 @@
+{
+  "instruction": "Baca setiap soal dengan teliti. Pilih satu jawaban yang benar dengan melingkari huruf a, b, atau c. Untuk soal isian, tulis jawaban singkat pada garis. Untuk soal terakhir, tulis jawabanmu pada garis yang tersedia.",
+  "items": [
+    {
+      "n": 1,
+      "type": "mcq",
+      "level": "easy",
+      "q": "What are these? They are ___.",
+      "correct": "chairs",
+      "wrong": ["chair", "a chair"]
+    },
+    {
+      "n": 2,
+      "type": "mcq",
+      "level": "easy",
+      "q": "Is there a lamp in the room?",
+      "correct": "Yes, there is.",
+      "wrong": ["Yes, it is.", "Yes, there are."]
+    },
+    {
+      "n": 3,
+      "type": "short",
+      "level": "easy",
+      "q": "Lengkapi jawaban: 'Where is the sofa?'  'It is ______ the living room.'",
+      "answer_text": "in",
+      "explain": "Sofa berada di dalam ruang tamu, jadi memakai 'in'."
+    },
+    {
+      "n": 4,
+      "type": "mcq",
+      "level": "easy",
+      "q": "The carpet is ___ the table.",
+      "correct": "under",
+      "wrong": ["on", "in"]
+    },
+    {
+      "n": 5,
+      "type": "write",
+      "level": "challenge",
+      "lines": 5,
+      "q": "Write 3 to 5 sentences about your living room. Use 'There is' and 'There are'.",
+      "answer_text": "My living room is small. There is a blue sofa. There are two chairs and a table. The television is on the table. I like my living room.",
+      "explain": "Terima jawaban lain yang benar selama memakai 'There is' dan 'There are' dengan tepat."
+    }
+  ]
+}
